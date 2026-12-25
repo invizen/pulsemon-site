@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pulsemon — alert destinations guide</title>
+<link rel="icon" href="favicon/favicon.ico?v=10" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png?v=10">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png?v=10">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png?v=10">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=10">
+<link rel="manifest" href="favicon/site.webmanifest">
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="How to connect pulsemon alerts to Discord, Google Chat, Telegram, and email (SMTP). Step-by-step setup for each destination.">
+<link rel="canonical" href="https://pulsemon.net/alerts">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pulsemon">
+<meta property="og:url" content="https://pulsemon.net/alerts">
+<meta property="og:title" content="pulsemon — alert destinations guide">
+<meta property="og:description" content="Connect pulsemon alerts to Discord, Google Chat, Telegram, and email. Step-by-step.">
+<meta property="og:image" content="https://pulsemon.net/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#07090e; --bg1:#0b0f17; --s1:#101622; --s2:#161f30;
+  --line:#222f47; --line2:#334466;
+  --ink:#f1f5f9; --mut:#64748b; --mut2:#8ea0b8;
+  --ok:#10b981; --ok-dim:rgba(16,185,129,.15);
+  --warn:#f59e0b; --err:#f43f5e;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg0);
+  background-image:radial-gradient(1100px 500px at 85% -10%, rgba(16,185,129,.07), transparent 60%),
+                   radial-gradient(900px 600px at -10% 30%, rgba(51,68,102,.25), transparent 60%);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 28px}
+a{color:var(--ok);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(7,9,14,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);color:var(--ok);flex:none}
+.wordmark{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;line-height:1.2;color:var(--ink)}
+.brand-mark{position:relative;top:4px}
+.wordmark span:first-child{color:var(--ok)}
+.wordmark span:last-child{color:#94a3b8}
+.top nav{display:flex;gap:22px;font-size:13.5px}
+.top nav a{color:var(--mut2)}
+.top nav a:hover{color:var(--ink);text-decoration:none}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-bottom:14px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;max-width:640px}
+.lede{margin-top:16px;color:var(--mut2);font-size:16.5px;max-width:620px}
+
+/* ---------- provider sections ---------- */
+.providers{padding:36px 0 20px;display:grid;gap:22px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+.card h2{font-size:20px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card .desc{color:var(--mut2);font-size:14.5px;margin-bottom:18px}
+ol{margin:0 0 4px 20px;display:grid;gap:10px}
+li{color:var(--mut2);font-size:14.5px}
+li strong{color:var(--ink);font-weight:600}
+code{font-family:var(--mono);font-size:12.5px;background:var(--s2);border:1px solid var(--line);border-radius:5px;padding:1.5px 6px;color:var(--ink)}
+.kv{margin-top:16px;background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.kv div{display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:13.5px;align-items:baseline}
+.kv dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.kv dd{color:var(--mut2)}
+.kv dd code{font-size:12px}
+.tip{margin-top:14px;font-size:13px;color:var(--mut);border-left:2px solid var(--line2);padding-left:12px}
+.tip b{color:var(--mut2);font-weight:600}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:48px;padding:28px 0 40px;font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mut2)}
+
+@media (max-width:600px){
+  h1{font-size:26px}
+  .card{padding:20px}
+  .kv div{grid-template-columns:1fr;gap:2px}
+  .top nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="/">
+<svg class="brand-mark" width="60.05" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="300 550 1498 948"><defs><linearGradient id="pma" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="1766" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><g fill="none"><path d="M364.0 1024 L594.0 1024 L734.0 774 L884.0 1274 L1014.0 1024 L1244.0 1024" stroke="url(#pma)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="M1352.0 826.0 A280 280 0 0 1 1352.0 1222.0" stroke="url(#pma)" stroke-width="64" stroke-linecap="round"/><path d="M1458.1 719.9 A430 430 0 0 1 1458.1 1328.1" stroke="url(#pma)" stroke-width="64" stroke-linecap="round"/><path d="M1564.1 613.9 A580 580 0 0 1 1564.1 1434.1" stroke="url(#pma)" stroke-width="64" stroke-linecap="round"/></g></svg>
+      <span class="wordmark"><span>pulse</span><span>mon</span></span>
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/demo">Live Demo</a>
+      <a href="https://github.com/invizen/pulsemon">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Guide · Alert Destinations</div>
+    <h1>Where should pulsemon send your alerts?</h1>
+    <p class="lede">pulsemon can push every state change — a node going down, recovering, or staying down — to up to four destinations at once. Pick the one where you already watch things, copy the credential into the <strong style="color:var(--ink)">🔔 Alerts</strong> panel of your dashboard, and hit <strong style="color:var(--ink)">Test</strong>.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="providers">
+
+    <!-- Discord -->
+    <div class="card" id="discord">
+      <h2><span>🎮</span> Discord</h2>
+      <p class="desc">Best for a server channel. Alerts post as a bot message with the sensor name, state, and latency.</p>
+      <ol>
+        <li>In your Discord server, right-click a channel → <strong>Edit Channel → Integrations → Webhooks → New Webhook</strong>.</li>
+        <li>Give it a name (e.g. <code>pulsemon</code>) and pick the channel that should receive alerts.</li>
+        <li>Click <strong>Copy Webhook URL</strong>. It looks like <code>https://discord.com/api/webhooks/…/…</code>.</li>
+      </ol>
+      <div class="kv">
+        <div><dt>Field</dt><dd><code>Webhook URL</code> → paste the copied URL</dd></div>
+        <div><dt>Then</dt><dd>click <strong>Test</strong>, then <strong>Save Alerts</strong></dd></div>
+      </div>
+    </div>
+
+    <!-- Google Chat -->
+    <div class="card" id="google-chat">
+      <h2><span>💬</span> Google Chat</h2>
+      <p class="desc">Best for teams already on Google Workspace. Alerts land in any space you choose.</p>
+      <ol>
+        <li>Open <strong>Google Chat</strong> and pick (or create) a space for alerts.</li>
+        <li>Click the <strong>⋮ menu → Settings → Connectors → Webhooks → New webhook</strong>.</li>
+        <li>Give it a name (e.g. <code>pulsemon</code>) and copy the <strong>Webhook URL</strong>. It looks like <code>https://chat.googleapis.com/v1/spaces/…/messages?key=…</code>.</li>
+      </ol>
+      <div class="kv">
+        <div><dt>Field</dt><dd><code>Webhook URL</code> → paste the copied URL</dd></div>
+        <div><dt>Then</dt><dd>click <strong>Test</strong>, then <strong>Save Alerts</strong></dd></div>
+      </div>
+    </div>
+
+    <!-- Telegram -->
+    <div class="card" id="telegram">
+      <h2><span>✈️</span> Telegram</h2>
+      <p class="desc">Best for alerts on your phone. A private bot messages you directly — no group required.</p>
+      <ol>
+        <li>In Telegram, search for <strong>@BotFather</strong> and send <code>/newbot</code>. Follow the prompts to pick a name and a username ending in <code>bot</code>.</li>
+        <li>BotFather replies with your <strong>bot token</strong>. Build the endpoint URL:
+          <br><code>https://api.telegram.org/bot&lt;TOKEN&gt;/sendMessage</code></li>
+        <li>Find your chat ID: send any message to your new bot, then open
+          <br><code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> in a browser.
+          Look for <code>"chat":{"id":123456789</code> — that number is your chat ID.
+          (Group IDs are negative; channel IDs look like <code>@channelname</code>.)</li>
+      </ol>
+      <div class="kv">
+        <div><dt>Field</dt><dd><code>Bot endpoint</code> → the <code>…/sendMessage</code> URL with your token</dd></div>
+        <div><dt>Field</dt><dd><code>Chat ID</code> → the number from <code>getUpdates</code></dd></div>
+        <div><dt>Then</dt><dd>click <strong>Test</strong> (you'll get a Telegram message), then <strong>Save Alerts</strong></dd></div>
+      </div>
+      <p class="tip"><b>Security:</b> the token is your bot's key — anyone with it can message as the bot. The dashboard masks it after saving.</p>
+    </div>
+
+    <!-- SMTP -->
+    <div class="card" id="smtp">
+      <h2><span>📧</span> Email (SMTP)</h2>
+      <p class="desc">Best when you want alerts in an inbox you already check — no third-party service involved.</p>
+      <ol>
+        <li><strong>Gmail</strong>: turn on <strong>2-Step Verification</strong> in your Google Account security settings, then create an <strong>App password</strong> (Google Account → Security → App passwords). Gmail requires it — your normal password will be rejected.
+          <br>Host <code>smtp.gmail.com</code> · Port <code>587</code> · TLS <code>auto</code> (STARTTLS)</li>
+        <li><strong>Other providers</strong> (Fastmail, Proton, your own relay): find their SMTP submission settings in their help docs. Common values: port <code>587</code> with STARTTLS, or <code>465</code> with implicit TLS.</li>
+        <li>Fill in the five fields. <code>From</code> and <code>User</code> should be the same address you log in with.</li>
+      </ol>
+      <div class="kv">
+        <div><dt>Host</dt><dd><code>smtp.gmail.com</code> (or your provider's SMTP host)</dd></div>
+        <div><dt>Port</dt><dd><code>587</code> (STARTTLS) or <code>465</code> (implicit TLS)</dd></div>
+        <div><dt>From / To</dt><dd>sender address / where alerts should arrive</dd></div>
+        <div><dt>User / Pass</dt><dd>full email address / <strong>app password</strong> (Gmail)</dd></div>
+        <div><dt>TLS</dt><dd><code>auto</code> works for 587 and 465; pick <code>none</code> only for a trusted LAN relay</dd></div>
+      </div>
+      <p class="tip"><b>Gmail says "Username and Password not accepted"?</b> You used your regular password — create an App Password instead. The stored password is masked in the dashboard and never sent back to the browser.</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>pulsemon — linux amd64 / arm64 · static binary · no root needed</span>
+    <span><a href="/">← back to pulsemon</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

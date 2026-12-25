@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pulsemon — systems / networking &amp; endpoint monitoring</title>
+<link rel="icon" href="favicon/favicon.ico?v=10" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png?v=10">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png?v=10">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png?v=10">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=10">
+<link rel="manifest" href="favicon/site.webmanifest">
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="pulsemon watches your homelab's pulse: ICMP, TCP/port, HTTP/HTTPS and DNS endpoint pulses, honest status windows, multi-channel alerts, one self-contained static binary.">
+<!-- canonical + link-preview (Open Graph / Twitter) -->
+<link rel="canonical" href="https://pulsemon.net/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pulsemon">
+<meta property="og:url" content="https://pulsemon.net/">
+<meta property="og:title" content="pulsemon — systems / networking &amp; endpoint monitoring">
+<meta property="og:description" content="ICMP, TCP/port, HTTP(S) and DNS pulses, honest status windows, webhook alerts — one static binary. No agents, no root, no bloat.">
+<meta property="og:image" content="https://pulsemon.net/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pulsemon — systems / networking &amp; endpoint monitoring">
+<meta name="twitter:description" content="ICMP, TCP/port, HTTP(S) and DNS pulses, honest status windows, webhook alerts — one static binary. No agents, no root, no bloat.">
+<meta name="twitter:image" content="https://pulsemon.net/og-cover.png">
+<!-- Vendored fonts (JetBrains Mono + Plus Jakarta Sans, same set as the app
+     binary's web/vendor): the page makes zero external requests. -->
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --bg0:#07090e; --bg1:#0b0f17; --s1:#101622; --s2:#161f30;
+  --line:#222f47; --line2:#334466;
+  --ink:#f1f5f9; --mut:#64748b; --mut2:#8ea0b8;
+  --ok:#10b981; --ok-dim:rgba(16,185,129,.15);
+  --warn:#f59e0b; --err:#f43f5e;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg0);
+  background-image:radial-gradient(1100px 500px at 85% -10%, rgba(16,185,129,.07), transparent 60%),
+                   radial-gradient(900px 600px at -10% 30%, rgba(51,68,102,.25), transparent 60%);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+a{color:inherit}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(7,9,14,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:28px;height:64px}
+.wordmark{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;line-height:1.5}
+.brand-mark{position:relative;top:4px}
+#app-ver{position:relative;top:2px}
+.wm-row{display:flex;align-items:center;gap:8px}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);color:var(--ok);flex:none}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.sub{font-size:13px;color:#64748b}
+
+.wordmark b{color:var(--ok);font-weight:800}
+.wordmark span{color:#808080}
+.ver{font-family:var(--mono);font-size:12px;line-height:1.25;color:#94a3b8;background:var(--s2);border:1px solid var(--line2);border-radius:4px;padding:2px 6px}
+.top nav{justify-self:center;display:flex;gap:26px;font-size:14px;font-weight:600;color:var(--mut2)}
+.top nav a{text-decoration:none;transition:color .15s}
+.top nav a:hover{color:var(--ink)}
+.top nav a.demo-link{display:inline-flex;align-items:center;gap:8px}
+.top nav a.demo-link::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.top .gh{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  border:1px solid var(--line2);border-radius:9px;padding:7px 14px;font-size:13.5px;font-weight:600;color:var(--ink);
+  background:var(--s1);transition:border-color .15s, background .15s;
+}
+.top .gh:hover{border-color:var(--ok);background:var(--s2)}
+.top .ctas{justify-self:end;display:flex;align-items:center;gap:10px}
+.top .try{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;flex:none;
+  border-radius:9px;padding:7px 14px;font-size:13.5px;font-weight:700;color:var(--bg0);
+  background:var(--ok);transition:background .15s, transform .05s;
+}
+.top .try:hover{background:#0da271}
+.top .try:active{transform:scale(.97)}
+.top .try svg{flex:none}
+
+/* ---------- hero ---------- */
+.hero{padding:88px 0 40px}
+.hero .wrap{display:block}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(16,185,129,.5);animation:beat 2.2s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media (prefers-reduced-motion:reduce){.eyebrow::before{animation:none}}
+h1{font-size:clamp(34px,4.2vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--ok)}
+.lede{margin-top:20px;color:var(--mut2);font-size:17.5px;text-wrap:pretty}
+.lede code{font-family:var(--mono);font-size:.88em;background:var(--s1);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+
+/* install terminal */
+.term{margin-top:30px;margin-left:auto;margin-right:auto;width:680px;max-width:100%;background:var(--s1);border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.65)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--bg0)}
+.tdot{width:13px;height:13px;flex:none}
+.tdot.r{color:var(--err)} .tdot.y{color:var(--warn)} .tdot.g{color:var(--ok)}
+.term-title{margin-left:8px;font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+/* linux / windows toggle, right-aligned in the terminal bar */
+.os-toggle{margin-left:auto;display:inline-flex;border:1px solid var(--line2);border-radius:7px;background:var(--bg1);overflow:hidden;flex:none}
+.os-btn{font-family:var(--mono);font-size:11px;font-weight:600;line-height:1;padding:5px 10px;background:transparent;border:0;color:var(--mut);cursor:pointer;transition:color .15s,background .15s}
+.os-btn + .os-btn{border-left:1px solid var(--line2)}
+.os-btn:hover{color:var(--ink)}
+.os-btn.active{color:var(--bg0);background:var(--ok)}
+.os-btn:focus-visible{outline:2px solid var(--ok);outline-offset:-2px}
+.term-body{position:relative;padding:20px 20px 18px}
+/* terminal footer strip (matches header bar — darker than the body) */
+.term-foot{padding:12px 20px;border-top:1px solid var(--line);background:var(--bg0);font-family:var(--mono);font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center}
+.term-foot span{display:inline-flex;align-items:center;gap:6px}
+.term-foot span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ok);opacity:.75}
+.cmd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cmd{font-family:var(--mono);font-size:15px;line-height:1.7;word-break:break-all}
+.cmd .p{color:var(--ok);font-weight:600;margin-right:10px}
+.cmd .u{color:var(--ink)}
+.cmd .p2{color:var(--mut)}
+.term .cmd a{color:var(--ok);text-decoration:underline;text-underline-offset:3px}
+.term .cmd a:hover{color:#34d399}
+.term-note{margin-top:14px;font-size:12.5px;color:var(--mut);font-family:var(--mono);display:flex;flex-wrap:wrap;gap:8px 14px}
+.term-note span{display:inline-flex;align-items:center;gap:6px}
+.term-note span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--line2)}
+/* spec badges under the terminal */
+.specs{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center}
+.specs div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut2)}
+.specs svg{color:var(--ok);flex:none}
+.copy{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;flex:none;
+  font-family:var(--mono);font-size:12px;font-weight:600;color:var(--mut2);
+  background:var(--s2);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;
+  transition:all .15s;
+}
+.copy:hover{color:var(--ink);border-color:var(--ok)}
+.copy:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.copy.done{color:var(--ok);border-color:var(--ok);background:var(--ok-dim)}
+.copy svg{flex:none}
+
+
+
+/* ---------- features ---------- */
+.feats{padding:72px 0 30px}
+.sect-eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-bottom:14px}
+h2{font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.feats h2{max-width:26ch}
+.feat{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 28px;padding:34px 0;border-top:1px solid var(--line)}
+.feat:last-child{border-bottom:1px solid var(--line)}
+.feat .num{font-family:var(--mono);font-size:15px;color:var(--ok);font-weight:600;padding-top:4px}
+.feat h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.feat p{margin-top:8px;color:var(--mut2);max-width:64ch;text-wrap:pretty}
+.feat p code{font-family:var(--mono);font-size:.86em;background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+
+/* ---------- install methods ---------- */
+.install{padding:64px 0 84px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px;align-items:start;grid-template-areas:"one docker" "win docker"}
+.methods > .mcard:nth-child(1){grid-area:one}
+.methods > .mcard:nth-child(2){grid-area:docker}
+.methods > .mcard:nth-child(3){grid-area:win}
+.mcard{position:relative;background:var(--bg1);border:1px solid var(--line2);border-radius:12px;padding:22px}
+.mcard-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mcard-head .copy{padding:5px 10px;font-size:11px}
+.mcard h4{font-size:15px;font-weight:700}
+.mcard .sub{font-size:13px;color:var(--mut);margin:6px 0 16px}
+.mcard .sub a{color:var(--mut2);text-decoration:underline;text-underline-offset:3px}
+.codebox{position:relative;background:var(--bg0);border:1px solid var(--line);border-radius:9px;padding:12px 16px}
+.codebox a{color:var(--ok);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+.codebox a:hover{color:#34d399}
+.codebox pre{font-family:var(--mono);font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-all;color:var(--ink);overflow:auto}
+.codebox .c{color:var(--mut)}
+.foot-note{margin-top:26px;font-size:13.5px;color:var(--mut)}
+.foot-note a{color:var(--mut2);text-decoration:underline;text-underline-offset:3px}
+.foot-note a:hover{color:var(--ink)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:30px 0 46px;color:var(--mut);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer a{text-decoration:none;color:var(--mut2)}
+footer a:hover{color:var(--ink)}
+footer .right{margin-left:auto;font-family:var(--mono);font-size:12px}
+
+@media (max-width:900px){
+  .methods{grid-template-columns:1fr;grid-template-areas:none}
+  .methods > .mcard{grid-area:auto}
+  .feat{grid-template-columns:48px 1fr}
+  .num{font-size:18px}
+}
+
+/* ---------- phone (≤600px) ---------- */
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+
+  /* header: two-row stack */
+  .top .wrap{display:flex;flex-wrap:wrap;height:auto;padding:10px 16px;gap:8px 16px}
+  .top .wrap > .brand{flex:1 1 auto}
+  .top nav{order:3;flex-basis:100%;justify-content:flex-start;gap:18px;font-size:13px;padding-bottom:2px}
+  .top .ctas{order:2;justify-self:end}
+  /* hide nav + try button on mobile */
+  .top nav{display:none}
+  .top .try{display:none}
+  /* tighten brand */
+  .sub{display:none}
+  .tile{width:32px;height:32px;border-radius:8px}
+  .wordmark{font-size:18px}
+  .ver{display:none}
+  .top .gh{padding:6px 10px;font-size:12.5px}
+
+  /* hero */
+  .hero{padding:36px 0 20px}
+  h1{font-size:28px}
+  .lede{font-size:15.5px;margin-top:14px}
+  .eyebrow{font-size:11.5px;margin-bottom:12px}
+
+  /* terminal */
+  .term{display:none}
+
+  /* specs: 2×2 */
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:18px}
+  .specs div{font-size:12.5px;display:flex;align-items:center;gap:8px}
+  .specs svg{flex:none}
+
+  /* features: visible on mobile (single column) */
+  .feats{padding:40px 0}
+  .feats h2{font-size:22px;max-width:none}
+  .sect-eyebrow{font-size:11.5px}
+  .feat{grid-template-columns:1fr;gap:4px}
+  .num{font-size:13px;color:var(--ok);font-family:var(--mono)}
+  .feat p{max-width:none}
+
+  /* install: hidden on mobile */
+  .install{display:none}
+
+  /* footer */
+  footer{padding:20px 0 32px;font-size:12.5px}
+  footer .wrap{flex-direction:column;align-items:flex-start;gap:10px}
+  footer .right{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" style="text-decoration:none">
+<svg class="brand-mark" width="60.05" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="300 550 1498 948"><defs><linearGradient id="pms" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="1766" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><g fill="none"><path d="M364.0 1024 L594.0 1024 L734.0 774 L884.0 1274 L1014.0 1024 L1244.0 1024" stroke="url(#pms)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="M1352.0 826.0 A280 280 0 0 1 1352.0 1222.0" stroke="url(#pms)" stroke-width="64" stroke-linecap="round"/><path d="M1458.1 719.9 A430 430 0 0 1 1458.1 1328.1" stroke="url(#pms)" stroke-width="64" stroke-linecap="round"/><path d="M1564.1 613.9 A580 580 0 0 1 1564.1 1434.1" stroke="url(#pms)" stroke-width="64" stroke-linecap="round"/></g></svg>
+      <span class="brand-txt">
+        <span class="wm-row"><span class="wordmark"><b>pulse</b><span>mon</span></span><span class="ver" id="app-ver" data-fallback="latest">latest</span></span>
+      </span>
+    </a>
+    <nav>
+      <a class="demo-link" href="demo.html">Live Demo</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+    </nav>
+    <div class="ctas">
+      <a class="gh" href="https://github.com/invizen/pulsemon" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <a class="try" href="demo.html">
+        Try Demo
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">systems / networking &amp; endpoint monitoring</div>
+        <h1>Your homelab's pulse, <em>at a glance.</em></h1>
+        <p class="lede">
+          pulsemon watches your routers, NAS boxes, servers and web endpoints with
+          <code>ICMP</code>, <code>TCP/port</code>, <code>HTTP(S)</code> and <code>DNS</code> pulses, turns raw loss into an honest
+          status you can act on, and alerts you through webhooks or email the moment something
+          actually goes down. One static binary — no agents, no root, no bloat.
+        </p>
+
+        <!-- install terminal w/ copy toggle -->
+        <div class="term">
+          <div class="term-bar">
+            <svg class="tdot g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg class="tdot y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <svg class="tdot r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+            <span class="term-title">pulsemon-installer</span>
+            <div class="os-toggle" aria-label="Install platform">
+              <button class="os-btn active" data-os="linux" aria-pressed="true">Linux</button>
+              <button class="os-btn" data-os="windows" aria-pressed="false">Windows</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <div class="cmd-row">
+              <div class="cmd"><span class="p">$</span><span class="u" data-copy-text="curl -fsSL https://pulsemon.net/install.sh | bash">curl -fsSL <span class="p2">https://pulsemon.net/install.sh</span> | bash</span></div>
+              <button class="copy" data-copy='curl -fsSL https://pulsemon.net/install.sh | bash' aria-label="Copy install command">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="term-foot">
+            <span>linux amd64 / arm64</span>
+            <span>static binary</span>
+            <span>no root needed</span>
+            <span>runs in LXC</span>
+          </div>
+        </div>
+
+        <!-- spec badges -->
+        <div class="specs">
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Single Go Binary</div>
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>Zero Call-Home</div>
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H5.2L4 17.2V4Z"/><path d="M8 8h8M8 12h5"/></svg>SQLite, Embedded</div>
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>Multi-Channel Alerts</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="feats" id="features">
+    <div class="wrap">
+      <div class="sect-eyebrow">what it does</div>
+      <h2>Monitoring that tells the truth about your homelab.</h2>
+
+      <div class="feat">
+        <div class="num">01</div>
+        <div>
+          <h3>DNS, HTTP(S), ping and port, one card view</h3>
+          <p>Watch <code>ICMP</code> targets — routers, NAS, servers — alongside <code class="code">TCP/port</code> listeners, <code class="code">HTTP(S)</code> endpoints and <code class="code">DNS</code> resolver checks — a host can be pingable while its DNS is dead or answering with the wrong address. Web pulses follow redirects to the final status, HTTPS targets carry a certificate-expiry advisory before a cert ever lapses, and sparklines flag spikes against each sensor's own baseline — a 6&nbsp;ms blip on a 2&nbsp;ms LAN link is visible, not just absolute thresholds.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="num">02</div>
+        <div>
+          <h3>Status you can trust, alerts that don't cry wolf</h3>
+          <p>Status is derived from a sliding window of real pulses — loss thresholds flip a sensor to warning or error, errors re-check fast on a 30-second pulse, and recovery needs one clean beat. Webhooks fire on real state changes, with re-alert intervals you control.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="num">03</div>
+        <div>
+          <h3>Zero-fuss on purpose</h3>
+          <p>One static binary, unprivileged by default — datagram ping sockets, no <code>CAP_NET_RAW</code>, no root. The dashboard is fully self-contained: every UI asset ships inside the binary, so it renders even when the internet is down. A built-in self-updater verifies SHA-256 before swapping the binary. Runs as a systemd user service or a Docker container on any linux box, x86_64 and ARM alike.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="install" id="install">
+    <div class="wrap">
+      <div class="sect-eyebrow">install</div>
+      <h2>Three ways in.</h2>
+
+      <div class="methods">
+        <div class="mcard">
+          <div class="mcard-head">
+            <h4>One Liner</h4>
+            <button class="copy" data-copy='curl -fsSL https://pulsemon.net/install.sh | bash' aria-label="Copy one-liner install">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <div class="sub">Fetches the installer, picks your arch, installs a systemd user service.</div>
+          <div class="codebox">
+<pre data-copy-text="curl -fsSL https://pulsemon.net/install.sh | bash">curl -fsSL https://pulsemon.net/install.sh | bash</pre>
+          </div>
+        </div>
+
+        <div class="mcard">
+          <div class="mcard-head">
+            <h4>Docker</h4>
+            <button class="copy" data-copy='git clone https://github.com/invizen/pulsemon pulsemon && cd pulsemon
+mkdir -p data && chmod 0777 data
+docker compose up -d --build' aria-label="Copy docker install">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+            <div class="sub">Builds the image from the repo's <a href="https://github.com/invizen/pulsemon/blob/main/compose.yaml">compose.yaml</a> — runs unprivileged, dashboard on :9299.</div>
+            <div class="codebox">
+<pre data-copy-text="git clone https://github.com/invizen/pulsemon pulsemon && cd pulsemon
+mkdir -p data && chmod 0777 data
+docker compose up -d --build">git clone https://github.com/invizen/pulsemon pulsemon &amp;&amp; cd pulsemon
+mkdir -p data &amp;&amp; chmod 0777 data
+docker compose up -d --build</pre>
+            </div>
+        </div>
+
+        <div class="mcard">
+          <div class="mcard-head">
+            <h4>Windows</h4>
+          </div>
+          <div class="sub">Installs a Windows service and firewall rule for :9299.</div>
+          <div class="codebox">
+<pre id="win-exe-pre" data-copy-text="https://github.com/invizen/pulsemon/releases/latest/download/pulsemon-setup-1.6.3.exe"><span class="c"># setup installer · latest release · x64</span>
+<a id="win-exe-link" href="https://github.com/invizen/pulsemon/releases/latest/download/pulsemon-setup-1.6.3.exe">pulsemon-setup-1.6.3.exe</a></pre>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="foot-note">Prefer to audit first? Every release ships source-verifiable binaries with SHA-256 sidecars — see the <a href="https://github.com/invizen/pulsemon/releases" target="_blank" rel="noopener">releases</a> page. The dashboard lives at <code style="font-family:var(--mono);font-size:.9em">:9299</code> after install.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><svg class="brand-mark" width="47.4" height="30" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="300 550 1498 948"><defs><linearGradient id="pmf" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="1766" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><g fill="none"><path d="M364.0 1024 L594.0 1024 L734.0 774 L884.0 1274 L1014.0 1024 L1244.0 1024" stroke="url(#pmf)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="M1352.0 826.0 A280 280 0 0 1 1352.0 1222.0" stroke="url(#pmf)" stroke-width="64" stroke-linecap="round"/><path d="M1458.1 719.9 A430 430 0 0 1 1458.1 1328.1" stroke="url(#pmf)" stroke-width="64" stroke-linecap="round"/><path d="M1564.1 613.9 A580 580 0 0 1 1564.1 1434.1" stroke="url(#pmf)" stroke-width="64" stroke-linecap="round"/></g></svg><span class="wordmark" style="font-size:17px"><b>pulse</b><span>mon</span></span></span>
+    <span>open source · <a href="https://github.com/invizen/pulsemon" target="_blank" rel="noopener">github.com/invizen/pulsemon</a></span>
+    <span class="right"><span id="foot-ver">latest</span> · linux amd64 / arm64</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- copy toggles (every .copy button copies its data-copy value) ---- */
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function doCopy(text, btn){
+    var finish = function(ok){
+      if(!ok) return;
+      var label = btn.querySelector(".copy-label");
+      btn.classList.add("done");
+      var old = label.textContent;
+      label.textContent = "Copied ✓";
+      setTimeout(function(){
+        btn.classList.remove("done");
+        label.textContent = old;
+      }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ finish(true); },
+        function(){ finish(fallbackCopy(text)); });
+    } else {
+      finish(fallbackCopy(text));
+    }
+  }
+  document.querySelectorAll(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      doCopy(btn.getAttribute("data-copy") || btn.parentElement.querySelector("[data-copy-text]").getAttribute("data-copy-text"), btn);
+    });
+  });
+
+  /* ---- dynamic version badges: latest GitHub release, cached 30 min (header + footer) ---- */
+  var verEl = document.getElementById("app-ver");
+  var footEl = document.getElementById("foot-ver");
+  if(verEl || footEl){
+    var VKEY = "pulsemon_latest_ver", VMAX = 30 * 60 * 1000;
+    function setVer(v){
+      if(!v) return;
+      if(v.indexOf("v") !== 0) v = "v" + v;
+      [verEl, footEl].forEach(function(el){ if(el) el.textContent = v; });
+    }
+    /* point the Windows install links at the latest setup exe (OS object defined below) */
+    function applyExe(exe){
+      if(!exe || !OS) return;
+      OS.windows.exe = exe;
+      var l = document.getElementById("win-exe-link");
+      if(l){ l.href = exe; l.textContent = exe.split("/").pop(); }
+      var pre = document.getElementById("win-exe-pre");
+      if(pre) pre.setAttribute("data-copy-text", exe);
+      if(currentOs === "windows") setOS("windows");
+    }
+    try {
+      var cached = JSON.parse(localStorage.getItem(VKEY) || "null");
+      if(cached && cached.v && (Date.now() - cached.ts) < VMAX){
+        setVer(cached.v);
+        if(cached.exe) applyExe(cached.exe);
+      }
+    } catch(e) {}
+    fetch("https://api.github.com/repos/invizen/pulsemon/releases/latest", {cache: "no-store"})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        var v = j && j.tag_name;
+        if(!v) throw new Error("no tag");
+        var exe = null;
+        (j.assets || []).forEach(function(a){
+          if(/^pulsemon-setup-.*\.exe$/.test(a.name)) exe = a.browser_download_url;
+        });
+        setVer(v);
+        if(exe) applyExe(exe);
+        try { localStorage.setItem(VKEY, JSON.stringify({v: v, exe: exe, ts: Date.now()})); } catch(e) {}
+      })
+      .catch(function(){ /* keep fallback text */ });
+  }
+
+  /* ---- hero terminal: linux / windows toggle ---- */
+  var OS = {
+    linux: {
+      prompt: "$",
+      cmdHtml: "curl -fsSL <span class=\"p2\">https://pulsemon.net/install.sh</span> | bash",
+      copy: "curl -fsSL https://pulsemon.net/install.sh | bash",
+      foot: ["linux amd64 / arm64", "static binary", "no root needed", "runs in LXC"]
+    },
+    windows: {
+      exe: "https://github.com/invizen/pulsemon/releases/latest/download/pulsemon-setup-1.6.3.exe",
+      foot: ["windows x64", "setup exe", "windows service"]
+    }
+  };
+  var currentOs = "linux";
+  var osBtns = document.querySelectorAll(".os-btn");
+  var termCmd = document.querySelector(".term .cmd");
+  var termCopy = document.querySelector(".term .copy");
+  var termFoot = document.querySelector(".term-foot");
+  function setOS(os){
+    if(!osBtns || !termCmd || !termCopy || !termFoot) return;
+    var d = OS[os] || OS.linux;
+    if(d.exe){
+      /* windows: plain link to the setup exe, no prompt, no copy button */
+      termCmd.innerHTML = "<a class=\"cmd-link\" href=\"" + d.exe + "\">" + d.exe.split("/").pop() + "</a>";
+      termCopy.style.display = "none";
+    } else {
+      termCmd.innerHTML = "<span class=\"p\">" + d.prompt + "</span><span class=\"u\" data-copy-text=\"" + d.copy + "\">" + d.cmdHtml + "</span>";
+      termCopy.setAttribute("data-copy", d.copy);
+      termCopy.style.display = "";
+    }
+    var spans = termFoot.querySelectorAll("span");
+    d.foot.forEach(function(t, i){ if(spans[i]) spans[i].textContent = t; });
+    spans.forEach(function(s, i){ s.style.display = i < d.foot.length ? "" : "none"; });
+    osBtns.forEach(function(b){
+      var on = b.getAttribute("data-os") === os;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    currentOs = os;
+    try { localStorage.setItem("pulsemon_os", os); } catch(e) {}
+  }
+  if(osBtns && termCmd && termCopy && termFoot){
+    osBtns.forEach(function(b){
+      b.addEventListener("click", function(){ setOS(b.getAttribute("data-os")); });
+    });
+    var savedOS = "linux";
+    try { savedOS = localStorage.getItem("pulsemon_os") || "linux"; } catch(e) {}
+    if(savedOS === "windows") setOS("windows");
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pulsemon</title>
+  <link rel="icon" href="favicon/favicon.ico?v=10" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png?v=10">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png?v=10">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png?v=10">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=10">
+  <link rel="manifest" href="favicon/site.webmanifest">
+  <meta name="theme-color" content="#0F172A">
+  <script>
+    if (localStorage.getItem('pulsemon_theme') === 'light') document.documentElement.classList.add('light');
+  </script>
+  <!-- Vendored UI assets (same files as the app binary's web/vendor):
+       Tailwind Play CDN script, Phosphor Icons 2.1.2 (regular + bold),
+       JetBrains Mono + Plus Jakarta Sans. Zero external requests. -->
+  <script src="vendor/tailwind.js"></script>
+  <link rel="stylesheet" href="vendor/phosphor/regular.css">
+  <link rel="stylesheet" href="vendor/phosphor/bold.css">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            surface: {
+              950: 'rgb(var(--s950)/<alpha-value>)',
+              900: 'rgb(var(--s900)/<alpha-value>)',
+              850: 'rgb(var(--s850)/<alpha-value>)',
+              800: 'rgb(var(--s800)/<alpha-value>)',
+              700: 'rgb(var(--s700)/<alpha-value>)',
+              600: 'rgb(var(--s600)/<alpha-value>)'
+            },
+            ok: 'rgb(var(--okc)/<alpha-value>)',
+            warn: 'rgb(var(--warnc)/<alpha-value>)',
+            bad: 'rgb(var(--badc)/<alpha-value>)',
+            jit: 'rgb(var(--jitc)/<alpha-value>)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .brand-mark{position:relative;top:4px}
+    #app-ver,#update-pill{position:relative;top:2px}
+    :root {
+      color-scheme: dark;
+      --s950: 7 9 14; --s900: 11 15 23; --s850: 16 22 34; --s800: 22 31 48; --s700: 34 47 71; --s600: 51 68 102;
+      --okc: 16 185 129; --warnc: 245 158 11; --badc: 244 63 94; --jitc: 129 140 248;
+      --ok-solid: #10b981; --bad-solid: #f43f5e; --g-grid: #161f30; --g-text: #64748b;
+    }
+    .light {
+      color-scheme: light;
+      --s950: 238 241 245; --s900: 255 255 255; --s850: 234 238 245; --s800: 210 216 228; --s700: 186 195 209; --s600: 160 172 190;
+      --okc: 5 150 105; --warnc: 217 119 6; --badc: 225 29 72; --jitc: 99 102 241;
+      --ok-solid: #059669; --bad-solid: #e11d48; --g-grid: #d7dee8; --g-text: #64748b;
+    }
+    .light .text-slate-100 { color: #1e293b; }
+    .light .text-slate-200 { color: #334155; }
+    .light .text-slate-300 { color: #475569; }
+    .light .text-slate-400 { color: #475569; }
+    .light .text-slate-500 { color: #56637a; }
+    .light .text-slate-600 { color: #8494a8; }
+    .light .text-slate-700 { color: #cbd5e1; }
+    .light .text-white { color: #0f172a; }
+    .light .hover\:text-white:hover { color: #0f172a; }
+    select, option { color-scheme: dark; background-color: #0b0f17; color: #f1f5f9; }
+    .light select, .light option { color-scheme: light; background-color: #fff; color: #1e293b; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* ── Global +1px text scale (tune the +1px here; set to +0px to revert) ── */
+    .text-\[10px\] { font-size: 11px !important; }
+    .text-\[11px\] { font-size: 12px !important; }
+    .text-\[12px\] { font-size: 13px !important; }
+    .text-\[13px\] { font-size: 14px !important; }
+    .text-\[14px\] { font-size: 15px !important; }
+    .text-\[15px\] { font-size: 16px !important; }
+    .text-\[16px\] { font-size: 17px !important; }
+    .text-\[17px\] { font-size: 18px !important; }
+    .text-\[18px\] { font-size: 19px !important; }
+    .text-\[19px\] { font-size: 20px !important; }
+    .text-\[20px\] { font-size: 21px !important; }
+    .text-\[32px\] { font-size: 33px !important; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #222f47; border-radius: 3px; }
+    .light ::-webkit-scrollbar-track { background: #eef1f5; }
+    .light ::-webkit-scrollbar-thumb { background: #b9c5d6; border-radius: 3px; }
+    .glow-ok { box-shadow: 0 0 10px rgba(16, 185, 129, 0.45); }
+    .glow-warn { box-shadow: 0 0 10px rgba(245, 158, 11, 0.45); }
+    .glow-bad { box-shadow: 0 0 10px rgba(244, 63, 94, 0.55); }
+    .light .glow-ok { box-shadow: 0 0 8px rgba(5, 150, 105, 0.35); }
+    .light .glow-warn { box-shadow: 0 0 8px rgba(217, 119, 6, 0.35); }
+    .light .glow-bad { box-shadow: 0 0 8px rgba(225, 29, 72, 0.4); }
+    .spark-bar { transition: height 0.2s ease, background-color 0.2s ease; }
+    .modal-backdrop { animation: fadein 0.12s ease; }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    /* Thin JetBrains Mono '/' at weight 400 can fail to rasterize on high-DPI
+       displays, so "https://" reads as "https:". Heavier weight + a small letter
+       gap + antialiasing keeps both slashes visible (mirrors app fix f95386a / v0.3.2). */
+    .url-mono { font-weight: 600; letter-spacing: .03em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
+    /* ── Card status rail + compact cards (ported 2026-12-06 from app v1.3.2, commit 8d7412c) ──
+       Pure-CSS overlay; the demo card tree mirrors the app's (#grid > div > header div >
+       div.cursor-pointer > i.text-ok/warn/bad), so the same :has() selectors work unchanged.
+       Rail keys off the card's status icon class, themed via --okc/--warnc/--badc (both
+       themes); paused keeps the slate default (its icon is text-slate-500, no match).
+       Compact density trims card padding, tag row, metrics box and sparkline strip to match
+       the app's card-height cut. layoutSparklines() reads computed padding at runtime, so
+       the .h-9 override keeps bar pixel-widths correct.
+       Revert = delete this block (pre-change copy: demo.html.bak-precards-20261206). */
+    #grid > div { border-left: 3px solid rgb(100 116 139); }               /* paused = slate */
+    #grid > div:has(> div > div.cursor-pointer > i.text-ok)   { border-left-color: rgb(var(--okc)); }
+    #grid > div:has(> div > div.cursor-pointer > i.text-warn) { border-left-color: rgb(var(--warnc)); }
+    #grid > div:has(> div > div.cursor-pointer > i.text-bad)  { border-left-color: rgb(var(--badc)); }
+    #grid > div { padding: 8px 10px 4px; gap: 6px; }
+    #grid [class*="min-h-"] { min-height: 1.375rem; }
+    #grid .grid.grid-cols-3 { padding: 5px 7px; }
+    #grid .h-9 { height: 26px; padding: 2px 4px; }
+    #grid [class*="mb-1"] { margin-bottom: 2px; }
+    #grid [class*="pt-1.5"] { padding-top: 5px; }
+</style>
+</head>
+<body class="bg-surface-950 text-slate-200 font-sans min-h-screen antialiased select-none sm:select-auto">
+
+<!-- ============ AUTH GATE (login overlay) ============ -->
+<div id="auth-gate" class="hidden fixed inset-0 z-[100] bg-surface-950 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm">
+    <div class="flex items-center gap-3 mb-6 justify-center">
+<svg class="brand-mark" width="60.05" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="300 550 1498 948"><defs><linearGradient id="pmda" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="1766" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><g fill="none"><path d="M364.0 1024 L594.0 1024 L734.0 774 L884.0 1274 L1014.0 1024 L1244.0 1024" stroke="url(#pmda)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="M1352.0 826.0 A280 280 0 0 1 1352.0 1222.0" stroke="url(#pmda)" stroke-width="64" stroke-linecap="round"/><path d="M1458.1 719.9 A430 430 0 0 1 1458.1 1328.1" stroke="url(#pmda)" stroke-width="64" stroke-linecap="round"/><path d="M1564.1 613.9 A580 580 0 0 1 1564.1 1434.1" stroke="url(#pmda)" stroke-width="64" stroke-linecap="round"/></g></svg>
+      <div class="text-left">
+        <div class="font-extrabold tracking-tight text-[18px]"><span class="text-ok">pulse</span><span class="text-slate-400">mon</span></div>
+      </div>
+    </div>
+    <form id="auth-form" class="bg-surface-900 border border-surface-800 rounded-2xl p-5 space-y-3">
+      <p class="text-[13px] text-slate-400">Sign in to unlock the dashboard.</p>
+      <input id="auth-username" type="text" autocomplete="username" spellcheck="false" placeholder="username"
+        class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3 py-2 text-[14px] font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-ok/60" />
+      <input id="auth-password" type="password" autocomplete="current-password" spellcheck="false" placeholder="password"
+        class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3 py-2 text-[14px] font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-ok/60" />
+      <p id="auth-err" class="hidden text-[12px] font-mono text-bad"></p>
+      <button type="submit" class="w-full py-2 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[13px] font-semibold transition">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="border-b border-surface-800 bg-surface-900/80 backdrop-blur sticky top-0 z-30">
+  <div class="max-w-[1700px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+<svg class="brand-mark" width="60.05" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="300 550 1498 948"><defs><linearGradient id="pmdh" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="1766" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><g fill="none"><path d="M364.0 1024 L594.0 1024 L734.0 774 L884.0 1274 L1014.0 1024 L1244.0 1024" stroke="url(#pmdh)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="M1352.0 826.0 A280 280 0 0 1 1352.0 1222.0" stroke="url(#pmdh)" stroke-width="64" stroke-linecap="round"/><path d="M1458.1 719.9 A430 430 0 0 1 1458.1 1328.1" stroke="url(#pmdh)" stroke-width="64" stroke-linecap="round"/><path d="M1564.1 613.9 A580 580 0 0 1 1564.1 1434.1" stroke="url(#pmdh)" stroke-width="64" stroke-linecap="round"/></g></svg>
+      <div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="font-extrabold tracking-tight text-[20px] hover:opacity-90 transition" title="Back to pulsemon.net"><span class="text-ok">pulse</span><span class="text-slate-400">mon</span></a>
+          <span id="app-ver" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface-800 border border-surface-700 text-slate-400" title="pulsemon version">v…</span>
+          <button id="update-pill" class="hidden text-[11px] font-mono px-1.5 py-0.5 rounded bg-warn/10 border border-warn/40 text-warn hover:bg-warn/20 transition" title="Update available — see Settings" onclick="openSettings()"><i class="ph-bold ph-arrow-up"></i> <span id="update-pill-ver">update</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Counter (Responsive Desktop Pill) -->
+    <div id="status-pill" class="hidden md:flex items-center gap-4 px-4 py-1.5 bg-surface-850 border border-surface-800 rounded-full font-mono text-[12px]">
+      <span class="flex items-center gap-1.5" title="Nodes UP"><i class="ph-bold ph-check-circle text-ok"></i><span class="text-slate-400">UP</span><span id="c-up" class="text-ok font-semibold">0</span></span>
+      <span class="h-3 w-px bg-surface-700"></span>
+      <span class="flex items-center gap-1.5" title="Nodes in Warning"><i class="ph-bold ph-warning text-warn"></i><span class="text-slate-400">WARN</span><span id="c-warn" class="text-warn font-semibold">0</span></span>
+      <span class="h-3 w-px bg-surface-700"></span>
+      <span class="flex items-center gap-1.5" title="Nodes in Error"><i class="ph-bold ph-x-circle text-bad"></i><span class="text-slate-400">ERROR</span><span id="c-error" class="text-bad font-semibold">0</span></span>
+      <span class="h-3 w-px bg-surface-700"></span>
+      <span class="flex items-center gap-1.5" title="Paused Nodes"><i class="ph-bold ph-pause-circle text-slate-500"></i><span class="text-slate-400">PAUSED</span><span id="c-paused" class="text-slate-400 font-semibold">0</span></span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" id="theme-toggle" title="Toggle light/dark theme" class="flex p-2 items-center justify-center rounded-lg hover:bg-surface-800 text-slate-400 hover:text-white transition">
+        <i id="theme-icon" class="ph-bold ph-sun text-[19px]"></i>
+      </button>
+      <button onclick="openAlerts()" title="Alerts" class="flex p-2 items-center justify-center rounded-lg hover:bg-surface-800 text-slate-400 hover:text-white transition">
+        <i class="ph-bold ph-bell text-[19px]"></i>
+      </button>
+      <button onclick="openSettings()" title="Settings" class="flex p-2 items-center justify-center rounded-lg hover:bg-surface-800 text-slate-400 hover:text-white transition">
+        <i class="ph-bold ph-gear text-[19px]"></i>
+      </button>
+      <button onclick="openSensorModal()" title="New Sensor" aria-label="New Sensor" class="flex h-9 w-9 items-center justify-center rounded-lg bg-ok/10 border border-ok/30 text-ok hover:bg-ok/20 active:scale-95 transition">
+        <i class="ph-bold ph-plus text-[15px]"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Sub-Bar Status -->
+  <div class="md:hidden flex items-center justify-around border-t border-surface-800/80 bg-surface-900 px-4 py-1.5 font-mono text-[11px]">
+    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ok"></span><span class="text-slate-400">UP</span><span id="m-up" class="text-ok font-semibold">0</span></span>
+    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-warn"></span><span class="text-slate-400">WARN</span><span id="m-warn" class="text-warn font-semibold">0</span></span>
+    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-bad"></span><span class="text-slate-400">ERR</span><span id="m-error" class="text-bad font-semibold">0</span></span>
+    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span><span class="text-slate-400">PAUSE</span><span id="m-paused" class="text-slate-400 font-semibold">0</span></span>
+  </div>
+</header>
+
+<div id="probe-banner" class="hidden max-w-[1700px] mx-auto px-4 sm:px-6 pt-4">
+  <div class="text-[13px] font-mono px-3 py-2.5 rounded-lg border border-warn/50 bg-warn/10 text-warn flex items-center gap-2">
+    <i class="ph-bold ph-warning"></i>
+    <span id="probe-banner-text">pulsing is broken</span>
+    <span class="text-warn/70 font-normal ml-1">— statuses below are unreliable until this clears</span>
+  </div>
+</div>
+
+<main class="max-w-[1700px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
+  <!-- ============ TOOLBAR ============ -->
+  <section class="bg-surface-900 border border-surface-800 rounded-xl p-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5 shadow-sm">
+    <div class="relative w-full lg:w-72">
+      <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[14px]"></i>
+      <input id="q" type="text" placeholder="filter name, target, tag…" oninput="render()"
+        class="w-full bg-surface-950 border border-surface-800 rounded-lg pl-8 pr-3 py-1.5 text-[13px] text-slate-200 placeholder-slate-600 focus:outline-none focus:border-ok/60 font-mono transition">
+    </div>
+
+    <!-- Tag Bar with visual indicator of scroll -->
+    <div id="tag-chips" class="flex items-center gap-1.5 overflow-x-auto text-[12px] font-mono py-0.5 flex-1 scrollbar-none"></div>
+
+    <div class="flex items-center gap-2 shrink-0 justify-between lg:justify-end">
+      <!-- Sensor-type segmented control (demo port of the app's TYPE control) -->
+      <div id="type-seg" class="hidden"></div>
+
+      <div class="flex items-center bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 font-mono text-[12px]">
+        <span class="text-slate-500 mr-1.5 text-[11px] font-semibold">SORT</span>
+        <select id="sort" onchange="render()" class="bg-surface-900 text-slate-200 focus:outline-none cursor-pointer rounded text-[12px]">
+          <option value="severity">Severity</option>
+          <option value="name">Name A–Z</option>
+          <option value="rtt-desc">Response high→low</option>
+          <option value="rtt-asc">Response low→high</option>
+          <option value="loss">Loss %</option>
+        </select>
+      </div>
+
+      <div class="flex items-center bg-surface-950 border border-surface-800 rounded-lg p-0.5">
+        <button onclick="setViewMode('cards')" id="view-cards-btn" title="Card view" class="p-1.5 rounded text-white bg-surface-800 transition">
+          <i class="ph-bold ph-squares-four text-[15px]"></i>
+        </button>
+        <button onclick="setViewMode('table')" id="view-table-btn" title="Dense table view" class="p-1.5 rounded text-slate-400 hover:text-white transition">
+          <i class="ph-bold ph-rows text-[15px]"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SENSOR GRID ============ -->
+  <section id="grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5"></section>
+
+  <!-- ============ SENSOR TABLE ============ -->
+  <section id="table-wrap" class="hidden bg-surface-900 border border-surface-800 rounded-xl overflow-x-auto shadow-sm">
+    <table class="w-full text-[13px] font-mono text-left whitespace-nowrap">
+      <thead>
+        <tr class="text-[11px] text-slate-400 uppercase tracking-wider border-b border-surface-800 bg-surface-850/60 select-none">
+          <th class="py-2.5 px-3.5 font-semibold">Status</th>
+          <th class="py-2.5 px-3.5 font-semibold">Sensor</th>
+          <th class="py-2.5 px-3.5 font-semibold hidden md:table-cell">Target</th>
+          <th class="py-2.5 px-3.5 font-semibold">Tags</th>
+          <th class="text-right py-2.5 px-3.5 font-semibold">Ping / Response</th>
+          <th class="text-right py-2.5 px-3.5 font-semibold">Jitter</th>
+          <th class="text-right py-2.5 px-3.5 font-semibold">Loss</th>
+          <th class="text-right py-2.5 px-3.5 font-semibold">Uptime 24h</th>
+          <th class="text-left py-2.5 px-3.5 font-semibold hidden lg:table-cell">Last 20 checks</th>
+          <th class="text-right py-2.5 px-3.5 font-semibold">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="table-body" class="divide-y divide-surface-800/40"></tbody>
+    </table>
+  </section>
+
+  <!-- Empty state -->
+  <div id="empty" class="hidden py-16 text-center">
+    <div class="inline-flex p-4 rounded-full bg-surface-900 border border-surface-800 text-slate-500 mb-3"><i class="ph ph-waveform-slash text-[32px]"></i></div>
+    <h3 class="text-[15px] font-semibold text-slate-300" id="empty-title">No sensors match your filter</h3>
+    <p class="text-[13px] text-slate-500 mt-1" id="empty-sub">Clear the search or tag filter, or add a new sensor.</p>
+    <button onclick="openSensorModal()" class="mt-4 px-3 py-1.5 text-[13px] font-mono bg-surface-800 hover:bg-surface-700 text-ok rounded-md border border-surface-700 flex items-center gap-1.5 mx-auto">
+      <i class="ph-bold ph-plus"></i> Add your first sensor
+    </button>
+  </div>
+
+  <!-- ============ ACTIVITY FEED ============ -->
+  <section class="bg-surface-900 border border-surface-800 rounded-xl overflow-hidden shadow-sm">
+    <div class="px-4 py-2 border-b border-surface-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="ph-bold ph-list-bullets text-slate-500 text-[14px]"></i>
+        <span class="text-[12px] font-bold text-slate-300 tracking-wider">ACTIVITY</span>
+        <span class="text-[11px] text-slate-500 font-mono">state transitions</span>
+      </div>
+      <button id="clear-activity-btn" onclick="confirmClearActivity(this)" title="Clear activity log"
+        class="px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 hover:text-bad hover:bg-surface-800 transition flex items-center gap-1">
+        <i class="ph ph-trash-simple"></i> Clear
+      </button>
+    </div>
+    <ul id="feed" class="divide-y divide-surface-800/50 max-h-48 overflow-y-auto text-[12px] font-mono"></ul>
+  </section>
+</main>
+
+<!-- ============ SENSOR MODAL (create / edit) ============ -->
+<div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-surface-900 border border-surface-700/80 w-full max-w-[720px] max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-0">
+    <div class="px-5 py-3.5 border-b border-surface-800 flex items-center justify-between bg-surface-850">
+      <h2 id="modal-title" class="text-[14px] font-bold text-white uppercase tracking-wider font-mono">New Sensor</h2>
+      <button onclick="closeModal()" class="text-slate-500 hover:text-white p-1 rounded"><i class="ph ph-x text-[16px]"></i></button>
+    </div>
+    <form id="sensor-form" onsubmit="submitSensor(event)" class="p-5 space-y-3.5 overflow-y-auto min-h-0">
+      <input type="hidden" id="f-id">
+      
+      <div class="flex items-center gap-2 bg-surface-950 p-2 rounded-lg border border-surface-800">
+        <label for="f-type" class="text-[12px] text-slate-400 font-semibold px-1">Type</label>
+        <select id="f-type" onchange="onFormTypeChange()" class="bg-surface-900 border border-surface-700 rounded-md px-2 py-1 text-[12px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+          <option value="http">HTTPS / HTTP</option>
+          <option value="tcp">TCP / PORT</option>
+          <option value="icmp">PING / ICMP</option>
+          <option value="dns">DNS</option>
+        </select>
+        <span id="f-type-hint" class="text-[11px] text-slate-500 font-mono truncate ml-1">GETs URL — expects 2xx status code</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold">Name <span class="text-[10px] text-slate-500 font-normal">required</span>
+          <input id="f-name" required maxlength="60" class="bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" placeholder="e.g. gateway-01">
+        </label>
+        <label id="f-target-row" class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold"><span id="f-target-label">Target</span> <span id="f-target-hint" class="text-[10px] text-slate-500 font-normal">URL or IP</span>
+          <input id="f-target" required maxlength="253" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" class="url-mono bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" placeholder="https://api.domain.internal">
+        </label>
+      </div>
+
+      <div id="f-dns-checks" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold">Resolver <span class="text-[10px] text-slate-500 font-normal">required</span>
+          <input id="f-dns-server" class="bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" placeholder="192.168.1.1">
+        </label>
+        <label class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold">Query name <span class="text-[10px] text-slate-500 font-normal">required</span>
+          <input id="f-dns-name" class="bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" placeholder="router.lan">
+        </label>
+        <label class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold">Record type
+          <select id="f-dns-type" class="bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60"><option>A</option><option>AAAA</option><option>TXT</option></select>
+        </label>
+        <label class="text-[12px] text-slate-400 flex flex-col gap-1 font-semibold">Expected answer <span class="text-[10px] text-slate-500 font-normal">optional</span>
+          <input id="f-dns-expected" class="bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" placeholder="192.168.1.1">
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-[12px] text-slate-400 font-semibold">Tags</span>
+        <div id="f-tagchips" class="flex flex-wrap items-center gap-1.5 min-h-[2.2rem] bg-surface-950 border border-surface-800 rounded-lg px-2 py-1.5"></div>
+        <div class="flex items-center gap-2 mt-1">
+          <select id="f-tagpick" onchange="addFormTag(this.value);this.value=''" class="flex-1 bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-slate-300 focus:outline-none focus:border-ok/60">
+            <option value="">+ add existing tag…</option>
+          </select>
+          <input id="f-tagnew" maxlength="30" placeholder="or enter new tag ↵"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addFormTag(this.value.trim());this.value=''}"
+            class="w-1/3 bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-slate-300 focus:outline-none focus:border-ok/60">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+        <label class="text-[11px] text-slate-400 flex flex-col gap-1 font-mono">Interval (s) <span class="text-[10px] text-slate-500 font-normal">check every</span>
+          <input id="f-interval" type="number" min="5" max="3600" value="60" class="bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+        </label>
+        <label class="text-[11px] text-slate-400 flex flex-col gap-1 font-mono">Timeout (ms) <span class="text-[10px] text-slate-500 font-normal">give up after</span>
+          <input id="f-timeout" type="number" min="100" max="30000" value="1000" class="bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+        </label>
+        <label class="text-[11px] text-slate-400 flex flex-col gap-1 font-mono">Warn at loss (%) <span class="text-[10px] text-slate-500 font-normal">last 8 checks</span>
+          <input id="f-loss" type="number" min="1" max="100" value="25" class="bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+        </label>
+        <label class="text-[11px] text-slate-400 flex flex-col gap-1 font-mono">Error after <span class="text-[10px] text-slate-500 font-normal">consecutive fails</span>
+          <input id="f-down" type="number" min="1" max="100" value="2" class="bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+        </label>
+        <label class="text-[11px] text-slate-400 flex flex-col gap-1 font-mono" title="Sparkline bars at/above this multiple of the sensor's own average RTT turn amber (absolute red above 200 ms is unchanged)">Highlight slow <span class="text-[10px] text-slate-500 font-normal">× average RTT</span>
+          <input id="f-spike" type="number" min="2" max="10" step="1" value="5" class="bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 text-[13px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+        </label>
+      </div>
+
+      <div id="form-err" class="hidden text-[12px] text-bad font-mono"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-surface-800">
+        <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 text-[12px] font-mono">Cancel</button>
+        <button type="submit" class="px-4 py-1.5 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[12px] font-semibold">Save Sensor</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div id="alerts-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-surface-900 border border-surface-700/80 w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-0">
+    <div class="shrink-0 px-5 py-3.5 border-b border-surface-800 flex items-center justify-between bg-surface-850">
+      <h2 class="text-[14px] font-bold text-white flex items-center gap-2"><i class="ph-bold ph-bell text-slate-400"></i> Alerts</h2>
+      <button onclick="closeAlerts()" class="text-slate-500 hover:text-white p-1 rounded"><i class="ph ph-x"></i></button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto min-h-0 text-[13px]">
+      <!-- Alert Destinations -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between font-mono text-[12px]">
+          <span class="font-semibold text-slate-300">Alert Destinations</span>
+          <span id="set-summary" class="px-2 py-0.5 rounded bg-surface-800 border border-surface-700 text-slate-400">—</span>
+        </div>
+        <div id="provider-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Routing & Filter -->
+      <div class="border border-surface-800 rounded-lg p-3 bg-surface-950/40 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-300">Alert Routing</span>
+          <span class="text-[11px] text-slate-500 font-mono">Scope alert triggers</span>
+        </div>
+        <select id="f-scope" onchange="renderScopeOptions()" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3 py-1.5 font-mono text-[12px] text-slate-200 focus:outline-none focus:border-ok/60">
+          <option value="all">All Sensors</option>
+          <option value="tags">Sensors With Selected Tags</option>
+          <option value="sensors">Only Selected Sensors</option>
+        </select>
+        <div id="scope-options" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[12px] text-slate-400">Re-Alert Interval (min)</span>
+          <input id="f-realert" type="number" min="0" max="1440" value="30" class="w-20 bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 font-mono text-[12px] text-slate-200 focus:outline-none focus:border-ok/60">
+        </div>
+      </div>
+
+      <!-- Do Not Disturb (scheduled silent time — demo sim of the app's
+           Alerts-modal section: windows mute alert delivery, probes keep
+           running; sim windows live in a local array) -->
+      <div class="border border-surface-800 rounded-lg p-3 bg-surface-950/40 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-300 flex items-center gap-1.5"><i class="ph-bold ph-moon-stars text-slate-400"></i> Do Not Disturb</span>
+          <button type="button" onclick="silentFormToggle()" class="px-2.5 py-1 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-white text-[11px] font-mono transition">+ Add</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Recurring windows silence alert delivery while probes keep running — status transitions and events are still logged. Maintenance mode always wins; alerts resume at normal cadence when a window ends.</p>
+        <div id="silent-list" class="space-y-1"></div>
+        <div id="silent-empty" class="hidden text-[11px] text-slate-600 font-mono">No Do Not Disturb windows scheduled.</div>
+        <form id="silent-form" class="hidden space-y-2 border-t border-surface-800 pt-2" onsubmit="silentCreate(event)">
+          <div class="flex items-center gap-2">
+            <input id="silent-label" type="text" maxlength="64" placeholder="Label (optional)" class="flex-1 min-w-0 bg-surface-900 border border-surface-700 rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-slate-200 focus:outline-none">
+            <select id="silent-repeat" onchange="silentSyncDays()" class="bg-surface-900 border border-surface-700 rounded-lg px-2 py-1.5 text-[12px] font-mono text-slate-200">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          <div id="silent-days" class="hidden flex-wrap gap-1">
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="0" class="accent-emerald-500">Sun</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="1" class="accent-emerald-500">Mon</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="2" class="accent-emerald-500">Tue</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="3" class="accent-emerald-500">Wed</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="4" class="accent-emerald-500">Thu</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="5" class="accent-emerald-500">Fri</label>
+            <label class="flex items-center gap-1 px-1.5 py-0.5 rounded border border-surface-700 bg-surface-900 text-[11px] font-mono text-slate-300"><input type="checkbox" value="6" class="accent-emerald-500">Sat</label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="silent-start" class="text-[11px] text-slate-500 font-mono">Start</label>
+            <input id="silent-start" type="time" value="23:00" class="bg-surface-900 border border-surface-700 rounded-lg px-2 py-1 text-[12px] font-mono text-slate-200">
+            <label for="silent-end" class="text-[11px] text-slate-500 font-mono">End</label>
+            <input id="silent-end" type="time" value="07:00" class="bg-surface-900 border border-surface-700 rounded-lg px-2 py-1 text-[12px] font-mono text-slate-200">
+            <span class="ml-auto flex items-center gap-2">
+              <button type="button" onclick="silentFormToggle()" class="px-2.5 py-1 rounded-lg bg-surface-800 border border-surface-700 text-slate-400 hover:text-white text-[11px] font-mono transition">Cancel</button>
+              <button type="submit" class="px-2.5 py-1 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[11px] font-mono transition">Add window</button>
+            </span>
+          </div>
+          <div id="silent-err" class="hidden text-[11px] text-bad font-mono"></div>
+        </form>
+      </div>
+
+      <div id="alert-msg" class="hidden text-[12px] font-mono px-3 py-2 rounded-lg border"></div>
+    </div>
+
+    <div class="shrink-0 px-5 py-3 border-t border-surface-800 bg-surface-850 flex items-center justify-between">
+      <span class="text-[11px] text-slate-500 font-mono flex items-center gap-2"><a href="https://pulsemon.net/alerts" target="_blank" rel="noopener" class="text-ok/80 hover:text-ok hover:underline">Setup guide for each destination →</a><span class="text-slate-600">·</span>persisted in pulsemon.db</span>
+      <div class="flex gap-2">
+        <button onclick="closeAlerts()" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 text-[12px] font-mono">Close</button>
+        <button onclick="saveAlerts()" class="px-4 py-1.5 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[12px] font-semibold">Save Alerts</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="settings-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-surface-900 border border-surface-700/80 w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-0">
+    <div class="shrink-0 px-5 py-3.5 border-b border-surface-800 flex items-center justify-between bg-surface-850">
+      <h2 class="text-[14px] font-bold text-white flex items-center gap-2"><i class="ph-bold ph-gear text-slate-400"></i> Settings</h2>
+      <button onclick="closeSettings()" class="text-slate-500 hover:text-white p-1 rounded"><i class="ph ph-x"></i></button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto min-h-0 text-[13px]">
+      <div id="maint-banner" class="hidden text-[12px] font-mono px-3 py-2 rounded-lg border border-warn/50 bg-warn/10 text-warn flex items-center gap-2">
+        <i class="ph-bold ph-pause"></i> <span id="maint-banner-text">Maintenance Mode is active — all checks are paused.</span>
+      </div>
+
+      <!-- Version / Update check -->
+      <div class="border border-surface-800 rounded-lg px-3 py-2.5 bg-surface-950/40">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+            <i class="ph-bold ph-git-branch text-slate-400"></i> Version
+          </span>
+          <button id="ver-refresh" onclick="checkUpdate(true)" title="Re-check for updates now" class="p-1 rounded text-slate-500 hover:text-white transition"><i class="ph ph-arrows-clockwise"></i></button>
+        </div>
+        <div id="ver-body" class="mt-1.5 flex items-center justify-between text-[12px] font-mono text-slate-400">
+          <span>checking…</span><span>—</span>
+        </div>
+      </div>
+
+      <!-- Maintenance toggle -->
+      <div class="flex items-center justify-between border border-surface-800 rounded-lg px-3 py-2.5 bg-surface-950/40">
+        <div>
+          <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+            <i class="ph-bold ph-wrench text-warn"></i> Maintenance Mode
+          </span>
+          <span class="block text-[11px] text-slate-500" id="maint-desc">Pause check executions globally without deleting schedules</span>
+        </div>
+        <button type="button" id="maint-btn" onclick="toggleMaint()" class="px-3 py-1.5 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-warn text-[12px] font-mono flex items-center gap-1.5 transition">
+          <i id="maint-icon" class="ph-bold ph-pause"></i> <span id="maint-btn-txt">Pause All</span>
+        </button>
+      </div>
+
+      <!-- TLS / HTTPS -->
+      <div id="tls-panel" class="border border-surface-800 rounded-lg p-3 bg-surface-950/40 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-300">TLS / HTTPS</span>
+          <span id="tls-status" class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-800 border border-surface-700 text-slate-400">—</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[12px] text-slate-400">HTTPS Port</span>
+          <input id="f-tls-port" type="number" min="1" max="65535" value="443" class="w-20 bg-surface-950 border border-surface-800 rounded-lg px-2 py-1 font-mono text-[12px] text-slate-200">
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <input id="f-tls-cert-file" type="file" accept=".pem,.crt,.cer,.txt" class="file-input text-[11px] font-mono flex-1 min-w-0 cursor-pointer file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-ok/15 file:text-ok file:font-mono file:text-[11px] hover:file:bg-ok/25 file:cursor-pointer text-slate-500">
+            <span id="tls-cert-file-name" class="text-[10px] font-mono text-slate-500 shrink-0">no file</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="f-tls-key-file" type="file" accept=".pem,.key,.txt" class="file-input text-[11px] font-mono flex-1 min-w-0 cursor-pointer file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-ok/15 file:text-ok file:font-mono file:text-[11px] hover:file:bg-ok/25 file:cursor-pointer text-slate-500">
+            <span id="tls-key-file-name" class="text-[10px] font-mono text-slate-500 shrink-0">no file</span>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="applyTLSCert()" class="px-3 py-1.5 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[11px] font-mono font-semibold">Apply Cert</button>
+          <button onclick="confirmRemoveTLSCert(this)" id="tls-remove-btn" class="px-3 py-1.5 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-bad text-[11px] font-mono">Remove Cert</button>
+        </div>
+      </div>
+
+      <!-- Authentication -->
+      <div class="border border-surface-800 rounded-lg p-3 bg-surface-950/40 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i class="ph-bold ph-lock text-slate-400"></i>
+            <span class="font-semibold text-slate-200">Authentication</span>
+            <span id="auth-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border bg-surface-800 border-surface-700 text-slate-500">off</span>
+          </div>
+        </div>
+        
+        <div id="auth-off-box">
+          <p class="text-[12px] text-slate-500 mb-2">Protect dashboard with secure credential gate.</p>
+          <button onclick="openFirstAccountDialog()" class="w-full py-1.5 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[12px] font-mono font-semibold">
+            Create First Account
+          </button>
+        </div>
+
+        <div id="auth-enabled-box" class="hidden space-y-2.5">
+          <div class="text-[12px] text-slate-400 font-mono">Current session: <span id="auth-me" class="text-slate-200 font-semibold"></span></div>
+          <div class="space-y-1.5" id="auth-user-list"></div>
+          
+          <div class="border border-surface-800 rounded-lg p-2.5 bg-surface-900/60 space-y-2">
+            <div class="text-[11px] font-mono text-slate-400 font-semibold">Add User Account</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="auth-new-username" type="text" placeholder="Username" class="flex-1 bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1 text-[12px] font-mono text-slate-200 focus:outline-none">
+              <input id="auth-new-password" type="password" placeholder="Password (8+ chars)" class="flex-1 bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1 text-[12px] font-mono text-slate-200 focus:outline-none">
+            </div>
+            <button onclick="addAuthUser()" class="px-3 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-slate-200 text-[11px] font-mono">
+              Add User
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="openChangePasswordDialog()" class="px-2.5 py-1 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-white text-[11px] font-mono">Change Password</button>
+            <button onclick="logoutAuth()" class="px-2.5 py-1 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-white text-[11px] font-mono">Sign Out</button>
+            <button onclick="confirmDisableAuth(this)" class="px-2.5 py-1 rounded-lg bg-bad/10 border border-bad/30 text-bad hover:bg-bad/20 text-[11px] font-mono">Disable Auth</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="set-msg" class="hidden text-[12px] font-mono px-3 py-2 rounded-lg border"></div>
+    </div>
+
+    <div class="shrink-0 px-5 py-3 border-t border-surface-800 bg-surface-850 flex items-center justify-between">
+      <span class="text-[11px] text-slate-500 font-mono">persisted in pulsemon.db</span>
+      <div class="flex gap-2">
+        <button onclick="closeSettings()" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 text-[12px] font-mono">Close</button>
+        <button onclick="saveSettings()" class="px-4 py-1.5 rounded-lg bg-ok/15 border border-ok/40 text-ok hover:bg-ok/25 text-[12px] font-semibold">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ACCOUNT CREATION (replaces window.prompt) ============ -->
+<div id="acc-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-surface-900 border border-surface-700 w-full max-w-sm rounded-xl p-5 space-y-3">
+    <h3 id="acc-modal-title" class="text-[14px] font-bold text-white">Create Admin Account</h3>
+    <div id="acc-modal-user-wrap">
+      <label class="text-[11px] font-mono text-slate-400">Username</label>
+      <input id="acc-u" type="text" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1.5 text-[13px] font-mono text-slate-200 mt-0.5">
+    </div>
+    <div>
+      <label class="text-[11px] font-mono text-slate-400">Password (8+ chars)</label>
+      <input id="acc-p" type="password" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1.5 text-[13px] font-mono text-slate-200 mt-0.5">
+    </div>
+    <div>
+      <label class="text-[11px] font-mono text-slate-400">Confirm Password</label>
+      <input id="acc-p2" type="password" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-2.5 py-1.5 text-[13px] font-mono text-slate-200 mt-0.5">
+    </div>
+    <div id="acc-err" class="hidden text-[11px] font-mono text-bad"></div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="$('acc-modal').classList.add('hidden')" class="px-3 py-1 rounded bg-surface-800 text-slate-300 text-[12px] font-mono">Cancel</button>
+      <button id="acc-submit-btn" onclick="submitAccountModal()" class="px-3 py-1 rounded bg-ok/15 border border-ok/40 text-ok text-[12px] font-semibold">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INSPECTOR MODAL ============ -->
+<div id="insp-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-surface-900 border border-surface-700/80 w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-0">
+    <div class="shrink-0 px-5 py-3.5 border-b border-surface-800 flex items-center justify-between bg-surface-850">
+      <div class="flex items-start gap-2.5">
+        <i id="insp-icon" class="ph-bold text-[20px] shrink-0 mt-0.5"></i>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="insp-name" class="text-[15px] font-bold text-white font-mono">—</h2>
+            <span id="insp-tag" class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-surface-800 text-slate-400 border border-surface-700"></span>
+          </div>
+          <p id="insp-target" class="url-mono text-[12px] text-slate-500 font-mono mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="closeInspector()" class="text-slate-500 hover:text-white p-1 rounded"><i class="ph ph-x text-[16px]"></i></button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto min-h-0">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
+        <div class="p-2.5 bg-surface-950 border border-surface-800 rounded-lg">
+          <div id="insp-rtt-label" class="text-[11px] text-slate-500 uppercase tracking-wider">Response Last</div>
+          <div id="insp-rtt" class="text-[16px] font-bold text-white mt-1">—</div>
+        </div>
+        <div class="p-2.5 bg-surface-950 border border-surface-800 rounded-lg">
+          <div class="text-[11px] text-slate-500 uppercase tracking-wider">Min / Avg / Max</div>
+          <div id="insp-minavgmax" class="text-[12px] font-semibold text-slate-200 mt-1.5 truncate">—</div>
+        </div>
+        <div class="p-2.5 bg-surface-950 border border-surface-800 rounded-lg">
+          <div class="text-[11px] text-slate-500 uppercase tracking-wider">Loss (60p)</div>
+          <div id="insp-loss" class="text-[16px] font-bold text-ok mt-1">—</div>
+          <div id="insp-losssub" class="text-[10px] text-slate-500 mt-0.5 truncate"></div>
+        </div>
+        <div class="p-2.5 bg-surface-950 border border-surface-800 rounded-lg">
+          <div class="text-[11px] text-slate-500 uppercase tracking-wider">Jitter</div>
+          <div id="insp-jitter" class="text-[16px] font-bold text-jit mt-1">—</div>
+        </div>
+      </div>
+
+      <div id="insp-cert" class="hidden"></div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[12px] font-semibold text-slate-300 flex items-center gap-2">
+            Response Over Time
+            <span id="insp-graph-up" class="text-[11px] font-mono text-slate-500"></span>
+          </span>
+          <div class="flex items-center gap-1">
+            <button id="grange-1h" onclick="graphRange='1h';loadInspector()" class="px-2 py-0.5 rounded text-[11px] font-mono border border-ok/40 bg-ok/10 text-ok">1h</button>
+            <button id="grange-24h" onclick="graphRange='24h';loadInspector()" class="px-2 py-0.5 rounded text-[11px] font-mono border border-surface-800 text-slate-400 hover:text-white">24h</button>
+          </div>
+        </div>
+        <div id="insp-graph" class="bg-surface-950 border border-surface-800 rounded-lg p-2 overflow-hidden"></div>
+      </div>
+    </div>
+
+    <div class="shrink-0 px-5 py-3 border-t border-surface-800 bg-surface-850 flex items-center justify-between">
+      <span id="insp-interval" class="text-[11px] text-slate-500 font-mono"></span>
+      <div class="flex items-center gap-2">
+        <button id="clear-hist-btn" onclick="confirmClearHistory(this)" class="px-3 py-1.5 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-bad text-[12px] font-mono transition">
+          <i class="ph ph-trash"></i> Clear History
+        </button>
+        <button onclick="closeInspector()" class="px-4 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 text-[12px] font-mono">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let formTagsCache = [];
+let accountModalMode = 'create';
+
+function syncThemeIcon() {
+  const icon = $('theme-icon');
+  if (!icon) return;
+  icon.className = document.documentElement.classList.contains('light')
+    ? 'ph-bold ph-moon text-[18px]' : 'ph-bold ph-sun text-[18px]';
+}
+
+function toggleTheme() {
+  const light = document.documentElement.classList.toggle('light');
+  localStorage.setItem('pulsemon_theme', light ? 'light' : 'dark');
+  // 2026-11-26 QA B5: blackout transitions for one frame — the cards'
+  // `transition` classes used to crossfade every card through dark over
+  // ~150 ms, so a toggle to light painted dark cards on a light page
+  // "before it settled".
+  document.documentElement.classList.add('theme-switching');
+  requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
+  syncThemeIcon();
+}
+
+let viewMode = localStorage.getItem('pulsemon_view') || 'cards';
+let typeFilter = localStorage.getItem('pulsemon_type') || 'all';
+const $ = id => document.getElementById(id);
+syncThemeIcon();
+
+
+
+/* ---------- simulated auth + update-check (demo) ---------- */
+let authState = { enabled: false, authed: true };
+function authBlocking() { return false; }
+function showAuthGate() {}
+function hideAuthGate() {}
+async function checkAuth() { authState = { enabled: false, authed: true }; return true; }
+async function doLogin() { return true; }
+
+/* =====================================================================
+   SIMULATION LAYER
+   Stands in for the pulsemon backend: an in-memory "database" plus a
+   probe engine that generates plausible RTT/loss samples per sensor.
+   Everything below (UI + api()) is a port of the real v0.1.28 dashboard.
+   ===================================================================== */
+
+let SENSORS = [], EVENTS = [], SETTINGS = {};
+let activeTags = new Set(), searchQ = '', inspectId = null, graphRange = '1h';
+
+const DB = { sensors: [], events: [], settings: null, maintSnapshot: [] };
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- fleet definition (user-specified demo sensors) ---------- */
+const FLEET = [
+  { name:'plex',           type:'http', target:'http://plex:32400',        tags:['media'],      base:42, spread:16, lossP:0.01, down_after:2, loss_warn:25, certDays:0 },
+  { name:'home-assistant', type:'http', target:'https://home-assistant.local', tags:['automation'], base:88, spread:30, lossP:0.02, down_after:2, loss_warn:25, certDays:120 },
+  { name:'rocinante',      type:'icmp', target:'192.168.1.11',            tags:['servers'],    base:11, spread:4,  lossP:0.00, down_after:2, loss_warn:25 },
+  { name:'donnager',       type:'icmp', target:'192.168.1.12',            tags:['servers'],    base:24, spread:8,  lossP:0.05, burst:true, down_after:2, loss_warn:10 },
+  { name:'canterbury',     type:'icmp', target:'192.168.1.13',            tags:['servers'],    base:8,  spread:3,  lossP:0.00, down_after:2, loss_warn:25 },
+  { name:'anubis',         type:'icmp', target:'192.168.1.14',            tags:['servers'],    base:30, spread:6,  dead:true, down_after:2, loss_warn:25 },
+  { name:'router-dns',     type:'dns',  target:'192.168.1.1',             tags:['servers'],    base:3,  spread:2,  lossP:0.00, down_after:2, loss_warn:25, dns_server:'192.168.1.1', dns_name:'router.lan', dns_type:'A', dns_expected:'192.168.1.1' },
+];
+
+function sampleFor(s){
+  if(s.sim.dead) return null;
+  let p = s.sim.lossP;
+  if(s.sim.burst){
+    // flapping: 4-probe loss burst every 12 probes
+    p = (s.sim.tick % 12) >= 8 ? 0.55 : 0.04;
+  }
+  if(Math.random() < p) return null;
+  let v = s.sim.base * (0.85 + Math.random() * (s.sim.spread / s.sim.base) * 0.5);
+  if(Math.random() < 0.05) v *= 1.4 + Math.random() * 1.2; // occasional spike
+  return Math.max(0.5, Math.round(v * 10) / 10);
+}
+
+function prefillHistory(s){
+  s.sim.buckets = [];
+  s.sim.tick = 0;
+  for(let i = 0; i < 1440; i++){
+    s.sim.tick++;
+    const x = sampleFor(s);
+    s.sim.buckets.push({ avg: x == null ? null : x, lost: x == null ? 1 : 0, total: 1 });
+  }
+  // 60-probe window
+  s.stats.recent = [];
+  for(let i = 0; i < 60; i++){
+    s.sim.tick++;
+    s.stats.recent.push(sampleFor(s));
+  }
+  if(s.type === 'http') s.http_status = s.stats.recent.some(v => v != null) ? 200 : null;
+}
+
+function makeSensor(def, id){
+  const s = {
+    id, name: def.name, target: def.target, type: def.type, tags: (def.tags || []).slice(),
+    state: 'active', status: 'up',
+    interval_s: 60, timeout_ms: 1000,
+    loss_warn: def.loss_warn || 25,    down_after: def.down_after || 2, spike_mult: def.spike_mult || 5,
+    http_status: def.type === 'http' ? 200 : null,
+    dns_server: def.dns_server || '', dns_name: def.dns_name || '', dns_type: def.dns_type || 'A', dns_expected: def.dns_expected || '',
+    cert_expiry: def.certDays ? new Date(Date.now() + def.certDays * 86400000).toISOString() : null,
+    sim: { base: def.base, spread: def.spread, lossP: def.lossP, burst: !!def.burst, dead: !!def.dead, tick: 0, buckets: [], buff: [] },
+    stats: { recent: [], hour: [], hour_rtt_avg: null, hour_loss_pct: 0,
+      rtt_last: null, rtt_min: null, rtt_avg: null, rtt_max: null,
+      loss_pct: 0, lost_count: 0, total: 0, uptime_24h: 0,
+      status_window_size: 8, status_loss_pct: 0, status_lost_count: 0 }
+  };
+  prefillHistory(s);
+  recomputeStats(s);
+  s.status = deriveStatus(s);
+  return s;
+}
+
+function deriveStatus(s){
+  if(s.state === 'paused') return s.status; // frozen while paused
+  const win = s.stats.recent.slice(-8);
+  let consec = 0;
+  for(let i = win.length - 1; i >= 0; i--){ if(win[i] == null) consec++; else break; }
+  if(consec >= (s.down_after || 2)) return 'error';
+  const lost = win.filter(v => v == null).length;
+  if(win.length && lost / win.length * 100 >= (s.loss_warn || 25)) return 'warning';
+  return 'up';
+}
+
+function recomputeStats(s){
+  const r = s.stats.recent;
+  const good = r.filter(v => v != null);
+  s.stats.rtt_last = good.length ? good[good.length - 1] : null;
+  s.stats.rtt_min  = good.length ? Math.min(...good) : null;
+  s.stats.rtt_max  = good.length ? Math.max(...good) : null;
+  s.stats.rtt_avg  = good.length ? good.reduce((a, b) => a + b, 0) / good.length : null;
+  s.stats.lost_count = r.filter(v => v == null).length;
+  s.stats.total = r.length;
+  s.stats.loss_pct = r.length ? s.stats.lost_count / r.length * 100 : 0;
+
+  const hour = s.sim.buckets.slice(-60);
+  s.stats.hour = hour.map(b => b.avg == null ? null : Math.round(b.avg));
+  const hourTotal = hour.reduce((a, b) => a + b.total, 0);
+  s.stats.hour_loss_pct = hourTotal ? hour.reduce((a, b) => a + b.lost, 0) / hourTotal * 100 : 0;
+  const hourGood = hour.filter(b => b.avg != null);
+  s.stats.hour_rtt_avg = hourGood.length ? hourGood.reduce((a, b) => a + b.avg, 0) / hourGood.length : null;
+
+  const all = s.sim.buckets;
+  const allTotal = all.reduce((a, b) => a + b.total, 0);
+  s.stats.uptime_24h = allTotal ? 100 * (1 - all.reduce((a, b) => a + b.lost, 0) / allTotal) : 0;
+
+  const win = r.slice(-8);
+  s.stats.status_window_size = 8;
+  s.stats.status_lost_count = win.filter(v => v == null).length;
+  s.stats.status_loss_pct = win.length ? s.stats.status_lost_count / win.length * 100 : 0;
+}
+
+let tickCount = 0;
+function tickSim(){
+  tickCount++;
+  DB.sensors.forEach(s => {
+    if(s.state !== 'active') return;
+    const x = sampleFor(s);
+    s.stats.recent.push(x);
+    if(s.stats.recent.length > 60) s.stats.recent.shift();
+    if(s.type === 'http') s.http_status = x == null ? null : 200;
+    // roll a one-minute bucket every 30 ticks (~1 min real time at 2s ticks)
+    s.sim.buff.push(x);
+    if(s.sim.buff.length >= 30){
+      const good = s.sim.buff.filter(v => v != null);
+      s.sim.buckets.push({ avg: good.length ? good.reduce((a, b) => a + b, 0) / good.length : null, lost: s.sim.buff.filter(v => v == null).length, total: s.sim.buff.length });
+      if(s.sim.buckets.length > 1440) s.sim.buckets.shift();
+      s.sim.buff = [];
+    }
+    recomputeStats(s);
+    const old = s.status;
+    s.status = deriveStatus(s);
+    if(s.status !== old) addEvent(s.name, old, s.status);
+  });
+}
+
+function addEvent(sensor, from, to){
+  DB.events.unshift({ sensor, from, to, ts: Date.now() });
+  if(DB.events.length > 100) DB.events.length = 100;
+}
+
+/* ---------- simulated sensor lifecycle ---------- */
+function validateSensorBody(body){
+  if(!body.name || !body.name.trim()) return 'name is required';
+  if(body.type === 'dns') { if(!body.dns_name || !body.dns_name.trim()) return 'dns query name is required'; }
+  else if(!body.target || !body.target.trim()) return 'target is required';
+  if(body.type === 'http' && !/^https?:\/\//i.test(body.target)) return 'target must be a URL (http:// or https://)';
+  return null;
+}
+
+function createSensor(body){
+  const err = validateSensorBody(body);
+  if(err) throw new Error(err);
+  if(DB.sensors.some(s => s.name.toLowerCase() === body.name.trim().toLowerCase())) throw new Error('a sensor named "' + body.name.trim() + '" already exists');
+  const id = 's' + Math.random().toString(36).slice(2, 8);
+  const isHttp = body.type === 'http';
+  const s = makeSensor({
+    name: body.name.trim(), target: body.target.trim(), type: body.type, tags: body.tags || [],
+    base: isHttp ? 30 + Math.random() * 60 : 5 + Math.random() * 40,
+    spread: 6 + Math.random() * 14, lossP: 0.01 + Math.random() * 0.03,
+    down_after: +body.down_after || 2, loss_warn: +body.loss_warn || 25,
+    dns_server: body.dns_server || '', dns_name: body.dns_name || '', dns_type: body.dns_type || 'A', dns_expected: body.dns_expected || ''
+  }, id);
+  s.interval_s = +body.interval_s || 60;
+  s.timeout_ms = +body.timeout_ms || 1000;
+  s.loss_warn = +body.loss_warn || 25;
+  s.down_after = +body.down_after || 2;
+  s.spike_mult = +body.spike_mult || 5;
+  DB.sensors.push(s);
+  return s;
+}
+
+function updateSensor(s, body){
+  const err = validateSensorBody({ name: body.name ?? s.name, target: body.target ?? s.target, type: body.type ?? s.type, dns_name: body.dns_name ?? s.dns_name });
+  if(err) throw new Error(err);
+  s.name = body.name ?? s.name;
+  s.target = body.target ?? s.target;
+  if(body.type && body.type !== s.type) s.type = body.type;
+  if(body.tags) s.tags = body.tags;
+  s.interval_s = body.interval_s ?? s.interval_s;
+  s.timeout_ms = body.timeout_ms ?? s.timeout_ms;
+  s.loss_warn = body.loss_warn ?? s.loss_warn;
+  s.down_after = body.down_after ?? s.down_after;
+  s.spike_mult = body.spike_mult ?? s.spike_mult;
+  ['dns_server', 'dns_name', 'dns_type', 'dns_expected'].forEach(k => { if (body[k] !== undefined) s[k] = body[k]; });
+  recomputeStats(s);
+  s.status = deriveStatus(s);
+  return s;
+}
+
+function removeSensor(s){
+  const i = DB.sensors.indexOf(s);
+  if(i >= 0) DB.sensors.splice(i, 1);
+  return null;
+}
+
+function cloneSensorReal(s){
+  const c = makeSensor({
+    name: s.name + '-copy', target: s.target, type: s.type, tags: s.tags.slice(), dns_server: s.dns_server || '', dns_name: s.dns_name || '', dns_type: s.dns_type || 'A', dns_expected: s.dns_expected || '',
+    base: s.sim.base, spread: s.sim.spread, lossP: s.sim.lossP,
+    down_after: s.down_after, loss_warn: s.loss_warn
+  }, 's' + Math.random().toString(36).slice(2, 8));
+  c.interval_s = s.interval_s; c.timeout_ms = s.timeout_ms;
+  DB.sensors.push(c);
+  return c;
+}
+
+function pulseNow(s){
+  const x = sampleFor(s);
+  return {
+    lost: x == null,
+    rtt_ms: x,
+    http_status: s.type === 'http' ? (x == null ? null : 200) : null
+  };
+}
+
+function clearHistoryReal(s){
+  s.stats.recent = [];
+  s.sim.buckets = [];
+  s.sim.buff = [];
+  s.sim.tick = 0;
+  DB.events = DB.events.filter(e => e.sensor !== s.name);
+  prefillHistory(s);
+  recomputeStats(s);
+  s.status = deriveStatus(s);
+  return null;
+}
+
+function graphData(s, range){
+  let sel = s.sim.buckets;
+  if(range === '1h') sel = sel.slice(-60);
+  else sel = sel.slice(-1440);
+  // downsample 24h to 240 points
+  let step = 1;
+  if(sel.length > 240){
+    step = Math.ceil(sel.length / 240);
+    const ds = [];
+    for(let i = 0; i < sel.length; i += step){
+      const chunk = sel.slice(i, i + step);
+      const good = chunk.filter(b => b.avg != null);
+      ds.push({ t: 0, avg: good.length ? good.reduce((a, b) => a + b.avg, 0) / good.length : null,
+        lost: chunk.reduce((a, b) => a + b.lost, 0), total: chunk.reduce((a, b) => a + b.total, 0) });
+    }
+    sel = ds;
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const stepSec = range === '1h' ? 60 : step * 60;
+  const points = sel.map((b, i) => ({ t: now - (sel.length - 1 - i) * stepSec, avg: b.avg, lost: b.lost, total: b.total }));
+  const total = sel.reduce((a, b) => a + b.total, 0);
+  const lost = sel.reduce((a, b) => a + b.lost, 0);
+  return { points, uptime_pct: total ? 100 * (1 - lost / total) : 0, total };
+}
+
+/* ---------- simulated "API" ---------- */
+async function api(path, opts){
+  opts = opts || {};
+  const m = opts.method || 'GET';
+  await sleep(40 + Math.random() * 120);
+  const body = opts.body ? JSON.parse(opts.body) : null;
+  const [route, qstr] = path.split('?');
+  const qs = qstr ? new URLSearchParams(qstr) : null;
+
+  if(route === '/api/sensors' && m === 'GET') return DB.sensors;
+  if(route === '/api/sensors' && m === 'POST') return createSensor(body);
+  if(route === '/api/events' && m === 'GET') return DB.events.slice(0, +(qs && qs.get('n')) || 20);
+  if(route === '/api/events' && m === 'DELETE'){ const n = DB.events.length; DB.events = []; return { events_deleted: n }; }
+  if(path === '/api/healthz') return { version: 'v1.6.3', icmp_mode: 'simulated' };
+  if(path === '/api/settings' && m === 'GET') return DB.settings;
+  if(path === '/api/settings' && m === 'PUT') return applySettings(body || {});
+  if(path === '/api/settings/test' && m === 'POST')
+    return { ok: true, detail: 'test ok (simulated — no real ' + ((body && body.kind) || 'webhook') + ' call was made)' };
+
+  const mm = route.match(/^\/api\/sensors\/([^/]+)(?:\/(ping|clone|history|graph))?$/);
+  if(mm){
+    const s = DB.sensors.find(x => x.id === mm[1]);
+    if(!s) throw new Error('404 sensor not found');
+    const sub = mm[2];
+    if(!sub) return s;
+    if(m === 'PATCH') return updateSensor(s, body || {});
+    if(m === 'DELETE') return removeSensor(s);
+    if(sub === 'ping') return pulseNow(s);
+    if(sub === 'clone') return cloneSensorReal(s);
+    if(sub === 'history' && m === 'DELETE') return clearHistoryReal(s);
+    if(sub === 'graph') return graphData(s, (qs && qs.get('range')) || '1h');
+  }
+  if(route === '/api/auth/status') return { enabled: false, authed: true };
+  if(route === '/api/auth/users') return [];
+  if(route === '/api/update-check') return { available: false, current: 'v1.6.3', latest: 'v1.6.3' };
+  throw new Error('404 ' + path);
+}
+
+boot();
+
+/* =====================================================================
+   UI — port of the real pulsemon dashboard (v1.3.1)
+   ===================================================================== */
+
+function applySettings(body){
+  // maintenance: real snapshot/resume semantics (idempotent when unchanged)
+  if(typeof body.maintenance_mode === 'boolean' && body.maintenance_mode !== DB.settings.maintenance_mode){
+    if(body.maintenance_mode){
+      const actives = DB.sensors.filter(s => s.state === 'active');
+      if(!actives.length) throw new Error('no active sensors to pause');
+      DB.maintSnapshot = actives.map(s => s.id);
+      actives.forEach(s => { s.state = 'paused'; });
+      DB.settings.maintenance_mode = true;
+    } else {
+      DB.sensors.forEach(s => { if(DB.maintSnapshot.includes(s.id)) s.state = 'active'; });
+      DB.maintSnapshot = [];
+      DB.settings.maintenance_mode = false;
+    }
+  }
+  if(Array.isArray(body.providers)){
+    body.providers.forEach(p => {
+      const cur = (DB.settings.providers || []).find(x => x.kind === p.kind);
+      if(!cur) return;
+      if(typeof p.enabled === 'boolean') cur.enabled = p.enabled;
+      if(typeof p.url === 'string'){ cur.url = p.url; cur.has_url = p.url !== ''; }
+      if(p.extra && typeof p.extra === 'object'){ cur.extra = Object.assign({}, p.extra); }
+    });
+  }
+  if(body.alert_scope !== undefined) DB.settings.alert_scope = body.alert_scope;
+  if(body.alert_filter !== undefined) DB.settings.alert_filter = body.alert_filter;
+  if(body.realert_min !== undefined) DB.settings.realert_min = +body.realert_min;
+  return DB.settings;
+}
+
+/* ---------- boot the simulated database ---------- */
+function boot(){
+  let n = 0;
+  DB.sensors = FLEET.map(def => makeSensor(def, 's' + String.fromCharCode(97 + n++)));
+  DB.settings = {
+    maintenance_mode: false,
+    alert_scope: 'all',
+    alert_filter: [],
+    realert_min: 30,
+    providers: [
+      { kind: 'google_chat', enabled: false, url: '', has_url: false, source: null },
+      { kind: 'discord', enabled: false, url: '', has_url: false, source: null },
+      { kind: 'telegram', enabled: false, url: '', has_url: false, source: null, extra: { chat_id: '' } },
+      { kind: 'smtp', enabled: false, url: '', has_url: false, source: null, extra: {} }
+    ]
+  };
+  // seed a plausible activity history
+  const ago = min => Date.now() - min * 60000;
+  DB.events = [
+    { sensor: 'donnager', from: 'up', to: 'warning', ts: ago(16) },
+    { sensor: 'plex', from: 'warning', to: 'up', ts: ago(91) },
+    { sensor: 'plex', from: 'up', to: 'warning', ts: ago(95) },
+    { sensor: 'donnager', from: 'warning', to: 'up', ts: ago(29) },
+    { sensor: 'donnager', from: 'up', to: 'warning', ts: ago(41) },
+    { sensor: 'anubis', from: 'up', to: 'error', ts: ago(1560) }
+  ];
+}
+
+
+async function refresh() {
+  if (authBlocking()) return;
+  try {
+    const [s, e, hz] = await Promise.all([
+      api('/api/sensors'),
+      api('/api/events?n=20'),
+      api('/api/healthz').catch(() => null)
+    ]);
+    SENSORS = s || [];
+    EVENTS = e || [];
+    const banner = $('probe-banner');
+    if (hz && hz.icmp_hint) {
+      $('probe-banner-text').textContent = 'ICMP unavailable — no pings are happening: ' + hz.icmp_hint;
+      banner.classList.remove('hidden');
+    } else if (hz && hz.probe_error) {
+      $('probe-banner-text').textContent = 'pulsing is broken: ' + hz.probe_error;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+    render();
+  } catch (err) { console.error('refresh failed', err); }
+}
+
+function fmtRtt(v) {
+  if (v == null) return '—';
+  // 2026-11-26 QA QOL#5: sub-millisecond RTT (LAN gear reads 0.1–0.4 ms)
+  // used to round to "0 ms", which looks like missing data. A true 0
+  // (a measured zero) stays "0 ms".
+  if (v > 0 && v < 0.5) return '<1 ms';
+  return Math.round(v) + ' ms';
+}
+
+function typeLabel(s) {
+  if (s.type === 'dns') return 'DNS';
+  if (s.type === 'tcp') return 'TCP';
+  if (s.type !== 'http') return 'PING';
+  return /^https:/i.test(s.target || '') ? 'HTTPS' : 'HTTP';
+}
+
+// Sensor-type segments: derived from the types present in the demo fleet
+// (never hardcoded), stable display order, fleet-wide counts.
+const TYPE_TAB_ORDER = ['icmp', 'http', 'tcp', 'dns'];
+const TYPE_TAB_LABELS = { icmp: 'PING', http: 'HTTP', tcp: 'TCP', dns: 'DNS' };
+function typeTabs() {
+  const counts = {};
+  for (const s of SENSORS) {
+    const t = s.type || 'icmp';
+    counts[t] = (counts[t] || 0) + 1;
+  }
+  return Object.keys(counts).sort((a, b) => {
+    const ia = TYPE_TAB_ORDER.indexOf(a), ib = TYPE_TAB_ORDER.indexOf(b);
+    return (ia < 0 ? TYPE_TAB_ORDER.length : ia) - (ib < 0 ? TYPE_TAB_ORDER.length : ib) || a.localeCompare(b);
+  }).map(t => ({ type: t, label: TYPE_TAB_LABELS[t] || t.toUpperCase(), count: counts[t] }));
+}
+
+function httpStatusBadge(s) {
+  if (s.type !== 'http' || s.state === 'paused' || s.http_status == null) return '';
+  const code = s.http_status;
+  const cls = code >= 200 && code < 300 ? 'bg-ok/10 text-ok border-ok/30'
+            : code >= 300 && code < 400 ? 'bg-warn/10 text-warn border-warn/30'
+            : 'bg-bad/10 text-bad border-bad/30';
+  return `<span class="px-1 py-0.5 rounded border text-[10px] font-mono ${cls}">${code}</span>`;
+}
+
+function certNote(s) {
+  if (s.type !== 'http' || !s.cert_expiry) return '';
+  // Round asymmetrically (review 2026-11-10 m6): REMAINING time rounds up
+  // (a cert with 12h left is "1d" away, not the unreadable "0d" floor
+  // gave); ELAPSED time counts whole days (floor, clamped to >=1) so a
+  // cert expired 10 days + 1s is "10d ago", not "11d".
+  const ms = new Date(s.cert_expiry).getTime() - Date.now();
+  if (ms < 0) return '<div class="text-[11px] font-mono text-bad flex items-center gap-1"><i class="ph-bold ph-shield-warning"></i> TLS cert expired ' + Math.max(1, Math.floor(-ms / 86400000)) + 'd ago</div>';
+  const days = Math.ceil(ms / 86400000);
+  if (days <= 7) return '<div class="text-[11px] font-mono text-bad flex items-center gap-1"><i class="ph-bold ph-shield-warning"></i> TLS cert expires in ' + days + 'd</div>';
+  if (days <= 30) return '<div class="text-[11px] font-mono text-warn flex items-center gap-1"><i class="ph-bold ph-shield-warning"></i> TLS cert expires in ' + days + 'd</div>';
+  return '';
+}
+
+function certFullNote(s) {
+  if (s.type !== 'http' || !s.cert_expiry) return '';
+  const d = new Date(s.cert_expiry);
+  const ms = d.getTime() - Date.now();
+  const dateStr = d.toLocaleDateString([], { year: 'numeric', month: '2-digit', day: '2-digit' });
+  if (ms < 0) return '<div class="text-[11px] font-mono text-bad flex items-center gap-1"><i class="ph-bold ph-shield-warning"></i> TLS cert expired ' + dateStr + ' (' + Math.max(1, Math.floor(-ms / 86400000)) + 'd ago)</div>';
+  const days = Math.ceil(ms / 86400000);
+  const cls = days <= 7 ? 'text-bad' : days <= 30 ? 'text-warn' : 'text-slate-400';
+  const icon = days <= 30 ? 'ph-bold ph-shield-warning' : 'ph ph-shield-check';
+  return '<div class="text-[11px] font-mono ' + cls + ' flex items-center gap-1"><i class="' + icon + '"></i> TLS cert expires ' + dateStr + ' (' + days + 'd)</div>';
+}
+
+function jitterOf(s) {
+  const r = (s.stats && s.stats.recent || []).filter(x => x != null);
+  if (r.length < 2) return null;
+  let sum = 0;
+  for (let i = 1; i < r.length; i++) sum += Math.abs(r[i-1] - r[i]);
+  return sum / (r.length - 1);
+}
+
+function statusMeta(s) {
+  if (s.state === 'paused') {
+    return { label: 'PAUSED', icon: 'ph-pause-circle', cls: 'text-slate-400 bg-slate-500/10 border-slate-500/30', dot: 'bg-slate-500', glow: '' };
+  }
+  switch (s.status) {
+    case 'up': return { label: 'UP', icon: 'ph-check-circle', cls: 'text-ok bg-ok/10 border-ok/25', dot: 'bg-ok', glow: 'glow-ok' };
+    case 'warning': return { label: 'WARN', icon: 'ph-warning', cls: 'text-warn bg-warn/10 border-warn/25', dot: 'bg-warn', glow: 'glow-warn' };
+    case 'error': return { label: 'ERROR', icon: 'ph-x-circle', cls: 'text-bad bg-bad/10 border-bad/25', dot: 'bg-bad', glow: 'glow-bad' };
+    default: return { label: 'UP', icon: 'ph-check-circle', cls: 'text-ok bg-ok/10 border-ok/25', dot: 'bg-ok', glow: 'glow-ok' };
+  }
+}
+
+function severityRank(s) {
+  const sev = s.state === 'paused' ? 3 : s.status === 'error' ? 0 : s.status === 'warning' ? 1 : 2;
+  const type = s.type === 'http' ? 0 : 1;
+  return sev * 2 + type;
+}
+
+function esc(v) { return (v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escJs(v) { return esc((v || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n')); }
+
+function sparklineBars(hour, spikeMult) {
+  const arr = (hour || []).slice(0, 60);
+  const vals = arr.filter(x => typeof x === 'number' && x >= 0);
+  const maxVal = Math.max(...(vals.length ? vals : [0]), 100);
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  const spikeAt = (spikeMult > 0 && avg > 0) ? spikeMult * avg : 0;
+  return arr.map(v => {
+    if (v === null) return '<div class="spark-bar flex-1 h-full bg-bad/80 rounded-sm" title="packet lost"></div>';
+    if (v === -2) return '<div class="spark-bar flex-1 h-[8%] bg-surface-700/40 rounded-sm" title="no data"></div>';
+    const h = Math.min(100, Math.max(12, (v / maxVal) * 100));
+    let cls = 'bg-ok/80';
+    if (v > 200) cls = 'bg-bad'; else if (spikeAt > 0 && v >= spikeAt) cls = 'bg-warn';
+    return '<div class="spark-bar flex-1 rounded-sm ' + cls + '" style="height:' + h + '%" title="' + fmtRtt(v) + '"></div>';
+  }).join('');
+}
+
+function render() {
+  const up = SENSORS.filter(s => s.state === 'active' && s.status === 'up').length;
+  const warn = SENSORS.filter(s => s.state === 'active' && s.status === 'warning').length;
+  const err = SENSORS.filter(s => s.state === 'active' && s.status === 'error').length;
+  const paused = SENSORS.filter(s => s.state === 'paused').length;
+
+  $('c-up').textContent = up; $('c-warn').textContent = warn; $('c-error').textContent = err; $('c-paused').textContent = paused;
+  $('m-up').textContent = up; $('m-warn').textContent = warn; $('m-error').textContent = err; $('m-paused').textContent = paused;
+
+  const tags = ['ALL'].concat([...new Set(SENSORS.flatMap(s => s.tags || []))]);
+  const on = 'bg-surface-700 text-white font-semibold border border-surface-600';
+  const off = 'text-slate-400 hover:text-white bg-surface-950/60 border border-surface-800';
+  $('tag-chips').innerHTML = tags.map(t => {
+    if (t === 'ALL') {
+      return '<button onclick="setTag(\'ALL\')" class="px-2.5 py-1 rounded-md whitespace-nowrap transition ' +
+        (activeTags.size === 0 ? on : off) + '">ALL</button>';
+    }
+    return '<button onclick="setTag(\'' + escJs(t) + '\')" class="px-2.5 py-1 rounded-md whitespace-nowrap transition ' +
+      (activeTags.has(t) ? on : off) + '">' + esc(t) + '</button>';
+  }).join('');
+
+  // Sensor-type segmented control (ported from the app): ALL + one segment
+  // per type present, with fleet-wide counts. A persisted selection whose
+  // type vanished falls back to ALL; single-type fleets hide the control.
+  const tabs = typeTabs();
+  if (typeFilter !== 'all' && !tabs.some(tb => tb.type === typeFilter)) {
+    typeFilter = 'all';
+    localStorage.setItem('pulsemon_type', typeFilter);
+  }
+  const typeSeg = $('type-seg');
+  if (tabs.length >= 2) {
+    typeSeg.className = 'flex items-center bg-surface-950 border border-surface-800 rounded-lg p-0.5 font-mono text-[11px] overflow-x-auto scrollbar-none';
+    const segBtn = 'px-2 py-1 rounded whitespace-nowrap transition ';
+    const segOn = 'text-white bg-surface-800';
+    const segOff = 'text-slate-400 hover:text-white';
+    typeSeg.innerHTML =
+      '<span class="text-slate-500 px-1.5 text-[10px] font-semibold tracking-wider shrink-0">TYPE</span>' +
+      '<button onclick="setType(\'all\')" class="' + segBtn + (typeFilter === 'all' ? segOn : segOff) + '">ALL <span class="opacity-60">' + SENSORS.length + '</span></button>' +
+      tabs.map(tb =>
+        '<button onclick="setType(\'' + escJs(tb.type) + '\')" class="' + segBtn + (typeFilter === tb.type ? segOn : segOff) + '">' + esc(tb.label) + ' <span class="opacity-60">' + tb.count + '</span></button>'
+      ).join('');
+  } else {
+    typeSeg.className = 'hidden';
+    typeSeg.innerHTML = '';
+  }
+
+  let list = SENSORS.filter(s => (typeFilter === 'all' || (s.type || 'icmp') === typeFilter) &&
+    (activeTags.size === 0 || [...activeTags].some(t => (s.tags || []).includes(t))) &&
+    (!searchQ || s.name.toLowerCase().includes(searchQ) || s.target.toLowerCase().includes(searchQ) || (s.tags || []).join(' ').toLowerCase().includes(searchQ)));
+
+  const sort = $('sort').value;
+  list.sort((a, b) => {
+    if (sort === 'severity') return severityRank(a) - severityRank(b) || a.name.localeCompare(b.name);
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    const ra = a.stats ? (a.stats.rtt_last != null ? a.stats.rtt_last : 99999) : 99999;
+    const rb = b.stats ? (b.stats.rtt_last != null ? b.stats.rtt_last : 99999) : 99999;
+    if (sort === 'rtt-desc') return rb - ra;
+    if (sort === 'rtt-asc') return ra - rb;
+    if (sort === 'loss') return (b.stats && b.stats.loss_pct || 0) - (a.stats && a.stats.loss_pct || 0);
+    return 0;
+  });
+
+  const grid = $('grid'), empty = $('empty'), tableWrap = $('table-wrap');
+  if (SENSORS.length === 0) {
+    grid.innerHTML = ''; tableWrap.classList.add('hidden'); empty.classList.remove('hidden');
+    $('empty-title').textContent = 'No sensors yet';
+    $('empty-sub').textContent = 'Add your first sensor to start monitoring.';
+  } else if (list.length === 0) {
+    grid.innerHTML = ''; tableWrap.classList.add('hidden'); empty.classList.remove('hidden');
+    $('empty-title').textContent = 'No sensors match your filter';
+    $('empty-sub').textContent = 'Clear search query, tag, or type selections.';
+  } else {
+    empty.classList.add('hidden');
+    if (viewMode === 'table') {
+      grid.innerHTML = '';
+      tableWrap.classList.remove('hidden');
+      renderTable(list);
+    } else {
+      tableWrap.classList.add('hidden');
+      grid.innerHTML = list.map(cardHtml).join('');
+    }
+  }
+
+  $('feed').innerHTML = EVENTS.length ? EVENTS.map(ev => {
+    const icon = ev.to === 'error' ? 'ph-arrow-down text-bad' : ev.to === 'warning' ? 'ph-arrow-up text-warn' : 'ph-arrow-up text-ok';
+    const d = new Date(ev.ts);
+    const t = (d.toDateString() === new Date().toDateString())
+      ? d.toLocaleTimeString([], { hour12: false })
+      : d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' }) + ' ' + d.toLocaleTimeString([], { hour12: false });
+    return '<li class="px-4 py-2 flex items-center gap-2">' +
+      '<i class="ph ' + icon + ' text-[13px]"></i>' +
+      '<span class="text-slate-300 font-semibold">' + esc(ev.sensor) + '</span>' +
+      '<span class="text-slate-500">' + esc(ev.from) + ' → <span class="text-slate-300">' + esc(ev.to) + '</span></span>' +
+      '<span class="ml-auto text-slate-500 text-[11px]">' + t + '</span></li>';
+  }).join('') : '<li class="px-4 py-3 text-slate-500">no recent state transitions</li>';
+  layoutSparklines();
+  rearmDeleteConfirm();
+}
+
+function layoutSparklines() {
+  // Round each bar to a whole number of PHYSICAL (device) pixels so the browser
+  // rasterizes every bar identically. A fractional CSS width (e.g. 4.14px) is
+  // invisible on a 1x screen but, on fractionally-scaled high-DPI displays
+  // (1.25x / 1.5x), beats against the pixel grid and produces a periodic
+  // "wide bar every Nth" pattern. Snapping to device pixels kills it.
+  const dpr = window.devicePixelRatio || 1;
+  document.querySelectorAll('.h-9.flex').forEach(c => {
+    const bars = c.querySelectorAll('.spark-bar');
+    if (bars.length !== 60) return;
+    const cs = getComputedStyle(c);
+    const inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const gap = 2;
+    const innerD = inner * dpr;
+    const gapD = gap * dpr;
+    const barD = Math.max(1, Math.floor((innerD - (bars.length - 1) * gapD) / bars.length));
+    const w = barD / dpr;
+    bars.forEach(b => { b.style.flex = 'none'; b.style.width = w + 'px'; });
+  });
+}
+
+function cardHtml(s) {
+  const m = statusMeta(s);
+  const st = s.stats;
+  const paused = s.state === 'paused';
+  const isHttp = s.type === 'http';
+  const rttIsErr = !paused && s.status === 'error' && !(st && st.rtt_last != null);
+  const rtt = paused ? '—' : (st && st.rtt_last != null ? fmtRtt(st.rtt_last) : (rttIsErr ? 'error' : 'no data'));
+  const loss = paused ? '—' : (st ? st.hour_loss_pct.toFixed(1) + '%' : '—');
+  const j = jitterOf(s);
+  const jit = paused ? '—' : (j != null ? '±' + fmtRtt(j) : '—');
+  const cert = certNote(s);
+  // Status is carried by the left rail (v1.3.2 port, 2026-12-06) — the full-perimeter
+  // border-bad/40 / border-warn/40 tint was removed so error/warn cards keep a neutral
+  // outline like UP cards; only the rail is colored. Paused keeps its dimmer outline.
+  const border = paused ? 'border-surface-700/80' : 'border-surface-800';
+  const badge = httpStatusBadge(s);
+
+  return '<div class="bg-surface-900 border ' + border + ' rounded-xl p-2.5 pb-1 flex flex-col gap-2 transition hover:shadow-lg hover:shadow-black/20 ' + (paused ? 'opacity-70' : '') + '">' +
+    '<div class="flex items-start justify-between gap-2">' +
+      '<div class="flex items-start gap-2 min-w-0 cursor-pointer" onclick="openInspector(\'' + s.id + '\')">' +
+        '<i class="ph-bold ' + m.icon + ' text-[16px] shrink-0 mt-px ' + (m.label === 'PAUSED' ? 'text-slate-500' : m.label === 'UP' ? 'text-ok' : m.label === 'WARN' ? 'text-warn' : 'text-bad') + '"></i>' +
+        '<div class="min-w-0">' +
+          '<div class="flex items-center gap-1.5 min-w-0">' +
+            '<h3 class="text-[14px] font-semibold text-slate-100 font-mono truncate hover:text-ok">' + esc(s.name) + '</h3>' +
+            '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border ' + (isHttp ? 'bg-jit/10 border-jit/30 text-jit' : 'bg-surface-800 border-surface-700 text-slate-400') + '">' + typeLabel(s) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border flex items-center gap-1 shrink-0 ' + m.cls + '"><i class="ph ' + m.icon + '"></i> ' + m.label + '</span>' +
+    '</div>' +
+
+    '<div class="flex flex-wrap items-start gap-1 min-h-[2.5rem]">' +
+      ((s.tags || []).length ? (s.tags || []).map(t => '<span class="text-[11px] font-mono text-slate-500 px-1.5 py-0.5 rounded bg-surface-950 border border-surface-800">' + esc(t) + '</span>').join('') : '') +
+    '</div>' +
+
+    '<div class="grid grid-cols-3 gap-2 p-2 bg-surface-950/70 rounded-lg border border-surface-800/80 font-mono text-center">' +
+      '<div>' +
+        '<div class="text-[10px] text-slate-500 uppercase flex items-center justify-center gap-1">' + typeLabel(s) + ' ' + badge + '</div>' +
+        '<div class="text-[14px] font-bold mt-0.5 ' + (rttIsErr ? 'text-bad' : 'text-slate-100') + '">' + rtt + '</div>' +
+      '</div>' +
+      '<div class="border-x border-surface-800/80">' +
+        '<div class="text-[10px] text-slate-500 uppercase">Jitter</div>' +
+        '<div class="text-[14px] font-bold text-jit mt-0.5">' + jit + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="text-[10px] text-slate-500 uppercase">Loss</div>' +
+        '<div class="text-[14px] font-bold mt-0.5 ' + (!paused && st && st.loss_pct > 0 ? 'text-warn' : 'text-slate-300') + '">' + loss + '</div>' +
+      '</div>' +
+    '</div>' +
+
+    (cert ? cert : '') +
+
+    '<div>' +
+      '<div class="flex items-center justify-between text-[11px] text-slate-500 font-mono mb-1">' +
+        '<span>past 1h</span>' +
+        (!paused && st && st.total ? '<span>uptime 24h: ' + st.uptime_24h.toFixed(2) + '%' + '</span>' : '') +
+      '</div>' +
+      '<div class="h-9 flex ' + (paused || !(st && st.hour) ? 'items-center justify-center' : 'items-end justify-center') + ' gap-[2px] p-1 overflow-hidden bg-surface-950/70 border border-surface-800/80 rounded">' +
+        (paused ? '<span class="text-[11px] text-slate-600 font-mono">paused</span>'
+          : (st && st.hour ? sparklineBars(st.hour, s.spike_mult) : '<span class="text-[11px] text-slate-600 font-mono">collecting…</span>')) +
+      '</div>' +
+    '</div>' +
+
+    '<div class="flex items-end justify-between mt-auto pt-1.5 border-t border-surface-800/60">' +
+      '<button onclick="echoPing(\'' + s.id + '\', this)" title="Pulse Now" class="p-1 rounded text-slate-500 hover:text-ok transition"><i class="ph-bold ph-paper-plane-tilt text-[14px]"></i></button>' +
+      '<div class="flex items-center gap-0.5">' +
+        '<button onclick="togglePause(\'' + s.id + '\')" title="' + (paused ? 'Resume' : 'Pause') + '" class="p-1 rounded ' + (paused ? 'text-warn' : 'text-slate-500 hover:text-warn') + ' transition"><i class="ph-bold ' + (paused ? 'ph-play' : 'ph-pause') + ' text-[14px]"></i></button>' +
+        '<button onclick="openSensorModal(\'' + s.id + '\')" title="Edit" class="p-1 rounded text-slate-500 hover:text-sky-400 transition"><i class="ph-bold ph-pencil-simple text-[14px]"></i></button>' +
+        '<button onclick="cloneSensor(\'' + s.id + '\')" title="Clone" class="p-1 rounded text-slate-500 hover:text-jit transition"><i class="ph-bold ph-copy text-[14px]"></i></button>' +
+        '<button onclick="confirmInlineDelete(\'' + s.id + '\', \'' + escJs(s.name) + '\', this)" data-del="' + s.id + '" title="Delete" class="p-1 rounded text-slate-500 hover:text-bad transition"><i class="ph-bold ph-trash text-[14px]"></i></button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function miniSpark(recent) {
+  const arr = (recent || []).slice(0, 20).reverse();
+  const vals = arr.filter(x => x != null);
+  const maxVal = Math.max(...(vals.length ? vals : [0]), 20);
+  return arr.map(v => {
+    if (v == null) return '<div class="w-[2.5px] h-4 bg-bad/80 rounded-sm"></div>';
+    const h = Math.min(18, Math.max(3, (v / maxVal) * 18));
+    let cls = 'bg-ok/70';
+    if (v > 200) cls = 'bg-bad'; else if (v >= 100) cls = 'bg-warn';
+    return '<div class="w-[2.5px] rounded-sm ' + cls + '" style="height:' + h + 'px"></div>';
+  }).join('');
+}
+
+function renderTable(list) {
+  $('table-body').innerHTML = list.map(s => {
+    const m = statusMeta(s);
+    const st = s.stats;
+    const paused = s.state === 'paused';
+    const rtt = paused ? '—' : (st && st.rtt_last != null ? fmtRtt(st.rtt_last) : '—');
+    const j = jitterOf(s);
+    const jit = paused ? '—' : (j != null ? '±' + fmtRtt(j) : '—');
+    const loss = paused ? '—' : (st ? st.hour_loss_pct.toFixed(1) + '%' : '—');
+    const up24 = paused ? '—' : (st && st.total ? st.uptime_24h.toFixed(2) + '%' : '—');
+    const cert = s.type === 'http' ? (certNote(s) ? ' <span class="text-warn text-[10px]">⚠ cert</span>' : '') : '';
+    const badge = httpStatusBadge(s);
+
+    return '<tr class="hover:bg-surface-850/50 transition-colors">' +
+      '<td class="py-2 px-3.5"><span class="inline-flex items-center gap-1.5 ' + m.cls.split(' ')[0] + ' font-semibold"><span class="w-2 h-2 rounded-full ' + m.dot + '"></span>' + m.label + '</span></td>' +
+      '<td class="py-2 px-3.5 font-semibold text-slate-200"><span class="hover:text-ok cursor-pointer" onclick="openInspector(\'' + s.id + '\')">' + esc(s.name) + '</span><span class="ml-1.5 px-1 py-0.5 rounded text-[10px] font-mono border ' + (s.type === 'http' ? 'bg-jit/10 border-jit/30 text-jit' : 'bg-surface-800 border-surface-700 text-slate-500') + '">' + typeLabel(s) + '</span></td>' +
+      '<td class="url-mono py-2 px-3.5 text-slate-500 text-[12px] hidden md:table-cell max-w-[200px] truncate">' + esc(s.target) + '</td>' +
+      '<td class="py-2 px-3.5">' + ((s.tags || []).length ? (s.tags || []).map(t => '<span class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-surface-950 border border-surface-800 text-slate-400 mr-1">' + esc(t) + '</span>').join('') : '<span class="text-slate-600">—</span>') + '</td>' +
+      '<td class="py-2 px-3.5 text-right font-semibold ' + (st && st.rtt_last != null ? 'text-slate-100' : 'text-slate-500') + '"><span class="mr-1">' + badge + '</span>' + rtt + cert + '</td>' +
+      '<td class="py-2 px-3.5 text-right text-jit">' + jit + '</td>' +
+      '<td class="py-2 px-3.5 text-right ' + (!paused && st && st.hour_loss_pct > 0 ? 'text-warn font-semibold' : 'text-slate-400') + '">' + loss + '</td>' +
+      '<td class="py-2 px-3.5 text-right ' + (st && st.uptime_24h < 99 ? 'text-warn font-semibold' : 'text-ok') + '">' + up24 + '</td>' +
+      '<td class="py-2 px-3.5 hidden lg:table-cell"><div class="flex items-end gap-[1.5px] h-5">' + (paused ? '<span class="text-[11px] text-slate-600">paused</span>' : miniSpark(st && st.recent)) + '</div></td>' +
+      '<td class="py-2 px-3.5 text-right"><div class="flex items-center justify-end gap-1">' +
+        '<button onclick="echoPing(\'' + s.id + '\', this)" title="Pulse Now" class="p-1 rounded text-slate-500 hover:text-ok"><i class="ph-bold ph-paper-plane-tilt"></i></button>' +
+        '<button onclick="togglePause(\'' + s.id + '\')" title="' + (paused ? 'Resume' : 'Pause') + '" class="p-1 rounded ' + (paused ? 'text-warn' : 'text-slate-500 hover:text-warn') + '"><i class="ph-bold ' + (paused ? 'ph-play' : 'ph-pause') + '"></i></button>' +
+        '<button onclick="openSensorModal(\'' + s.id + '\')" title="Edit" class="p-1 rounded text-slate-500 hover:text-sky-400"><i class="ph-bold ph-pencil-simple"></i></button>' +
+        '<button onclick="cloneSensor(\'' + s.id + '\')" title="Clone" class="p-1 rounded text-slate-500 hover:text-jit"><i class="ph-bold ph-copy"></i></button>' +
+        '<button onclick="confirmInlineDelete(\'' + s.id + '\', \'' + escJs(s.name) + '\', this)" data-del="' + s.id + '" title="Delete" class="p-1 rounded text-slate-500 hover:text-bad"><i class="ph-bold ph-trash"></i></button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') searchQ = e.target.value.trim().toLowerCase();
+  render();
+});
+
+function setTag(t) {
+  if (t === 'ALL') activeTags.clear();
+  else if (activeTags.has(t)) activeTags.delete(t);
+  else activeTags.add(t);
+  render();
+}
+
+function setType(t) {
+  typeFilter = t;
+  localStorage.setItem('pulsemon_type', t);
+  render();
+}
+
+function setViewMode(m) {
+  viewMode = m;
+  localStorage.setItem('pulsemon_view', m);
+  $('view-cards-btn').className = 'p-1.5 rounded transition ' + (m === 'cards' ? 'text-white bg-surface-800' : 'text-slate-400 hover:text-white');
+  $('view-table-btn').className = 'p-1.5 rounded transition ' + (m === 'table' ? 'text-white bg-surface-800' : 'text-slate-400 hover:text-white');
+  render();
+}
+
+// ---------- Inline Confirmation Handlers (replaces blocking confirm()) ----------
+// Two-click delete confirm (app v1.3.1 parity): first click arms the button
+// ("CONFIRM?", 8s), second click deletes. pendingDeleteId is keyed on the
+// sensor id so a re-render re-arms it (rearmDeleteConfirm) instead of
+// silently resetting under the user's cursor.
+let pendingDeleteId = null;
+let pendingDeleteTimer = null;
+
+function armDeleteConfirm(btn) {
+  if (btn.dataset.confirming === "true") return;
+  btn.dataset.confirming = "true";
+  btn.dataset.originalHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="text-bad text-[11px] font-bold font-mono px-1.5">CONFIRM?</span>';
+  btn.classList.add('bg-bad/10', 'border', 'border-bad/30');
+  btn.title = 'Click again to delete';
+}
+
+function rearmDeleteConfirm() {
+  if (!pendingDeleteId) return;
+  const btn = document.querySelector('[data-del="' + pendingDeleteId + '"]');
+  if (btn) armDeleteConfirm(btn); else clearPendingDelete();
+}
+
+function clearPendingDelete() {
+  if (pendingDeleteId) {
+    // The 4s timer (or an outside click) can disarm the confirm while the
+    // button is still painted "CONFIRM?" — reset it so the visual state
+    // matches the logical one (v1.1.1: stuck-CONFIRM delete trap).
+    const btn = document.querySelector('[data-del="' + pendingDeleteId + '"]');
+    if (btn && btn.dataset.confirming === "true") resetDeleteBtn(btn);
+  }
+  pendingDeleteId = null;
+  if (pendingDeleteTimer) { clearTimeout(pendingDeleteTimer); pendingDeleteTimer = null; }
+}
+
+function resetDeleteBtn(btn) {
+  btn.dataset.confirming = "false";
+  if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+  btn.classList.remove('bg-bad/10', 'border', 'border-bad/30');
+  btn.title = 'Delete';
+}
+
+function confirmInlineDelete(id, name, btn) {
+  if (pendingDeleteId === id) {   // second click → delete
+    clearPendingDelete();
+    deleteSensor(id, name);
+    return;
+  }
+  pendingDeleteId = id;
+  armDeleteConfirm(btn);
+  if (pendingDeleteTimer) clearTimeout(pendingDeleteTimer);
+  pendingDeleteTimer = setTimeout(clearPendingDelete, 8000);
+}
+
+// Click anywhere outside the armed button disarms (re-render-safe: keyed on
+// the id, and bubbling order is onclick handler first, then this listener).
+document.addEventListener('click', e => {
+  if (!pendingDeleteId) return;
+  // composedPath() is snapshotted at dispatch time. Do NOT use
+  // e.target.closest('[data-del]'): arming the confirm replaces the button's
+  // innerHTML, which detaches the clicked <i> icon, so closest() returns null
+  // and the very click that armed the confirm disarms it again (v1.1.3).
+  const onArmed = e.composedPath().some(n => n.dataset && n.dataset.del === pendingDeleteId);
+  if (onArmed) return;
+  clearPendingDelete();
+  render();
+});
+
+function confirmClearActivity(btn) {
+  if (!EVENTS.length) { toast('activity log is already empty', 'ok'); return; }
+  if (btn.dataset.confirming === "true") {
+    clearActivity();
+    btn.textContent = "Clear";
+    btn.dataset.confirming = "false";
+    return;
+  }
+  btn.dataset.confirming = "true";
+  btn.textContent = "Confirm Wipe?";
+  btn.classList.add("text-bad");
+  setTimeout(() => {
+    btn.dataset.confirming = "false";
+    btn.textContent = "Clear";
+    btn.classList.remove("text-bad");
+  }, 3000);
+}
+
+function confirmClearHistory(btn) {
+  if (btn.dataset.confirming === "true") {
+    clearHistory();
+    btn.innerHTML = '<i class="ph ph-trash"></i> Clear History';
+    btn.dataset.confirming = "false";
+    return;
+  }
+  btn.dataset.confirming = "true";
+  btn.innerHTML = '<span class="text-bad font-semibold">Confirm Purge?</span>';
+  setTimeout(() => {
+    btn.dataset.confirming = "false";
+    btn.innerHTML = '<i class="ph ph-trash"></i> Clear History';
+  }, 3000);
+}
+
+function confirmRemoveTLSCert(btn) {
+  if (btn.dataset.confirming === "true") {
+    removeTLSCert();
+    btn.textContent = "Remove Cert";
+    btn.dataset.confirming = "false";
+    return;
+  }
+  btn.dataset.confirming = "true";
+  btn.textContent = "Confirm Removal?";
+  btn.classList.add("text-bad");
+  setTimeout(() => {
+    btn.dataset.confirming = "false";
+    btn.textContent = "Remove Cert";
+    btn.classList.remove("text-bad");
+  }, 3000);
+}
+
+function confirmDisableAuth(btn) {
+  if (btn.dataset.confirming === "true") {
+    disableAuth();
+    btn.textContent = "Disable Auth";
+    btn.dataset.confirming = "false";
+    return;
+  }
+  btn.dataset.confirming = "true";
+  btn.textContent = "Confirm Disable?";
+  setTimeout(() => {
+    btn.dataset.confirming = "false";
+    btn.textContent = "Disable Auth";
+  }, 3000);
+}
+
+let echoBusy = false;
+async function echoPing(id, btn) {
+  if (echoBusy) return;
+  echoBusy = true;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/api/sensors/' + id + '/ping', { method: 'POST' });
+    if (btn) {
+      btn.classList.add(r.lost ? 'text-bad' : 'text-ok');
+      setTimeout(() => { btn.classList.remove('text-bad', 'text-ok'); btn.disabled = false; }, 1500);
+    }
+    let msg = r.lost ? 'no reply from host'
+      : (r.http_status != null ? 'pulse: HTTP ' + r.http_status + ' · ' + fmtRtt(r.rtt_ms) : 'pulse: ' + fmtRtt(r.rtt_ms));
+    toast(msg, r.lost ? 'bad' : 'ok');
+  } catch (e) { toast('pulse failed: ' + e.message, 'bad'); }
+  echoBusy = false;
+}
+
+async function togglePause(id) {
+  const s = SENSORS.find(x => x.id === id); if (!s) return;
+  const next = s.state === 'paused' ? 'active' : 'paused';
+  try {
+    await api('/api/sensors/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: next }) });
+    toast(s.name + (next === 'paused' ? ' paused' : ' resumed'), 'ok');
+    await refresh();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function cloneSensor(id) {
+  try {
+    const c = await api('/api/sensors/' + id + '/clone', { method: 'POST' });
+    toast('cloned → ' + c.name, 'ok');
+    await refresh();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function deleteSensor(id, name) {
+  try {
+    await api('/api/sensors/' + id, { method: 'DELETE' });
+    toast(name + ' deleted', 'ok');
+    if (inspectId === id) closeInspector();
+    await refresh();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function clearActivity() {
+  try {
+    const r = await api('/api/events', { method: 'DELETE' });
+    EVENTS = [];
+    render();
+    toast('activity log cleared' + (r && r.events_deleted != null ? ' (' + r.events_deleted + ' entries)' : ''), 'ok');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ---------- Sensor Form Tag Picker ----------
+function allExistingTags() { return [...new Set(SENSORS.flatMap(s => s.tags || []))].sort(); }
+
+function renderFormTags(selected) {
+  const box = $('f-tagchips');
+  if (!selected.length) {
+    box.innerHTML = '<span class="text-[11px] text-slate-500 font-mono">no tags assigned</span>';
+  } else {
+    box.innerHTML = selected.map(t =>
+      '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-800 border border-surface-700 text-[11px] font-mono text-slate-200">' +
+      esc(t) + '<button type="button" onclick="removeFormTag(\'' + escJs(t) + '\')" class="text-slate-500 hover:text-bad"><i class="ph ph-x"></i></button></span>').join('');
+  }
+  const pick = $('f-tagpick');
+  const cur = pick.value;
+  pick.innerHTML = '<option value="">+ add existing tag…</option>' +
+    allExistingTags().filter(t => !selected.includes(t)).map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+  if ([...pick.options].some(o => o.value === cur)) pick.value = cur;
+}
+
+function addFormTag(t) {
+  if (!t || formTagsCache.includes(t)) return;
+  formTagsCache.push(t);
+  renderFormTags(formTagsCache);
+}
+
+function removeFormTag(t) {
+  formTagsCache = formTagsCache.filter(x => x !== t);
+  renderFormTags(formTagsCache);
+}
+
+function selectedFormTags() { return formTagsCache.slice(); }
+
+function openSensorModal(id) {
+  $('form-err').classList.add('hidden');
+  formTagsCache = [];
+  if (id) {
+    const s = SENSORS.find(x => x.id === id); if (!s) return;
+    $('modal-title').textContent = 'Edit Sensor';
+    $('f-id').value = s.id; $('f-name').value = s.name; $('f-target').value = s.target;
+    $('f-type').value = ['http', 'tcp', 'dns'].includes(s.type) ? s.type : 'icmp';
+    $('f-dns-server').value = s.dns_server || ''; $('f-dns-name').value = s.dns_name || '';
+    $('f-dns-type').value = ['A', 'AAAA', 'TXT'].includes(s.dns_type) ? s.dns_type : 'A';
+    $('f-dns-expected').value = s.dns_expected || '';
+    onFormTypeChange();
+    formTagsCache = (s.tags || []).slice();
+    renderFormTags(formTagsCache);
+    $('f-interval').value = s.interval_s; $('f-timeout').value = s.timeout_ms; $('f-loss').value = s.loss_warn; $('f-down').value = s.down_after; $('f-spike').value = s.spike_mult || 5;
+  } else {
+    $('modal-title').textContent = 'New Sensor';
+    $('f-id').value = ''; $('f-name').value = ''; $('f-target').value = '';
+    $('f-type').value = 'http';
+    $('f-dns-server').value = ''; $('f-dns-name').value = ''; $('f-dns-type').value = 'A'; $('f-dns-expected').value = '';
+    onFormTypeChange();
+    renderFormTags([]);
+    $('f-interval').value = 60; $('f-timeout').value = 1000; $('f-loss').value = 25; $('f-down').value = 2; $('f-spike').value = 5;
+  }
+  $('modal-backdrop').classList.remove('hidden');
+  setTimeout(() => $('f-name').focus(), 50);
+}
+
+function onFormTypeChange() {
+  const t = $('f-type').value;
+  const dns = t === 'dns';
+  const targetLabel = $('f-target-label');
+  $('f-dns-checks').classList.toggle('hidden', !dns);
+  $('f-target-row').classList.toggle('hidden', dns);
+  $('f-target').required = !dns;
+  $('f-dns-server').required = dns;
+  $('f-dns-name').required = dns;
+  if (dns) {
+    $('f-type-hint').textContent = 'queries the resolver — up when the answer matches';
+  } else if (t === 'http') {
+    if (targetLabel) targetLabel.textContent = 'URL';
+    $('f-target-hint').textContent = 'URL (http:// or https://)';
+    $('f-target').placeholder = 'https://example.com/health';
+    $('f-type-hint').textContent = 'GETs URL — marks up on 2xx status code';
+  } else if (t === 'tcp') {
+    if (targetLabel) targetLabel.textContent = 'Host and port';
+    $('f-target-hint').textContent = 'host:port';
+    $('f-target').placeholder = '10.0.0.5:5432';
+    $('f-type-hint').textContent = 'TCP-connects — up when the port accepts a connection';
+  } else {
+    if (targetLabel) targetLabel.textContent = 'Hostname or IPv4 address';
+    $('f-target-hint').textContent = 'IP or hostname';
+    $('f-target').placeholder = '10.0.0.1';
+    $('f-type-hint').textContent = 'pulses with ICMP echo — up when host replies';
+  }
+}
+
+function closeModal() { $('modal-backdrop').classList.add('hidden'); }
+
+function nameErr(name) {
+  if (!name) return 'name is required';
+  if (name.length > 60) return 'name must be 60 characters or fewer';
+  let bad = /['"`\\<>]/.test(name);
+  if (!bad) {
+    for (let i = 0; i < name.length; i++) {
+      let c = name.codePointAt(i);
+      if (c < 0x20 || c === 0x7f) { bad = true; break; }
+    }
+  }
+  if (bad) return 'name may not contain quotes, backslash, < >, or control characters';
+  return '';
+}
+
+async function submitSensor(ev) {
+  ev.preventDefault();
+  const id = $('f-id').value;
+  const body = {
+    name: $('f-name').value.trim(), target: $('f-target').value.trim(), type:$('f-type').value, tags: selectedFormTags(),
+    interval_s: +$('f-interval').value, timeout_ms: +$('f-timeout').value,
+    loss_warn: +$('f-loss').value, down_after: +$('f-down').value, spike_mult: +$('f-spike').value
+  };
+  if (body.type === 'dns') {
+    body.target = '';
+    body.dns_server = $('f-dns-server').value.trim();
+    body.dns_name = $('f-dns-name').value.trim();
+    body.dns_type = $('f-dns-type').value;
+    body.dns_expected = $('f-dns-expected').value.trim();
+  }
+  const ne = nameErr(body.name);
+  if (ne) { $('form-err').textContent = ne; $('form-err').classList.remove('hidden'); return; }
+  try {
+    if (id) {
+      await api('/api/sensors/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      toast('sensor updated', 'ok');
+    } else {
+      await api('/api/sensors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      toast('sensor created', 'ok');
+    }
+    closeModal();
+    await refresh();
+  } catch (e) {
+    $('form-err').textContent = e.message; $('form-err').classList.remove('hidden');
+  }
+}
+
+// ---------- Settings & Alert Routing ----------
+const PROVIDER_META = {
+  google_chat: { icon: '💬', name: 'Google Chat' },
+  discord:     { icon: '🎮', name: 'Discord' },
+  telegram:    { icon: '✈️', name: 'Telegram' },
+  smtp:        { icon: '📧', name: 'Email (SMTP)' }
+};
+function providerMeta(kind) { return PROVIDER_META[kind] || { icon: '📡', name: kind.replace(/_/g, ' ') }; }
+// Safe value readers for the provider extra-field inputs (undefined → '').
+function val(id) { const el = $(id); return el ? el.value.trim() : ''; }
+function sel(id) { const el = $(id); return el ? el.value : ''; }
+
+async function openSettings() {
+  $('set-msg').classList.add('hidden');
+  $('set-summary').textContent = 'loading…';$('settings-backdrop').classList.remove('hidden');
+  try {
+    const s = await api('/api/settings');
+    SETTINGS = s;
+    renderProviderList(s.providers || []);
+    $('f-scope').value = s.alert_scope || 'all';$('f-realert').value = s.realert_min ?? 30;
+    renderScopeOptions();
+    setMaintUI(SETTINGS.maintenance_mode === true);
+    renderTLSStatus(s.tls);
+    renderAuthPanel();
+    $('f-tls-cert-file').value = '';$('f-tls-key-file').value = '';
+    $('tls-cert-file-name').textContent = 'no file';$('tls-key-file-name').textContent = 'no file';
+  } catch (e) {
+    $('set-summary').textContent = 'load failed';
+    $('set-summary').className = 'px-2 py-0.5 rounded bg-bad/10 border border-bad/40 text-bad';
+    // Informative empty-state so the section doesn't read as "the feature is gone"
+    const box = $('provider-list');
+    if (box) box.innerHTML = '<div class="border border-bad/40 rounded-lg px-3 py-2 bg-bad/5 text-[12px] font-mono text-bad flex items-center gap-2"><i class="ph-bold ph-warning"></i> Could not load alert settings (<span>' + esc(e.message || 'request failed') + '</span>). <button onclick="openAlerts()" class="ml-auto underline hover:text-white">Retry</button></div>';
+    setMsg('Failed to load settings: ' + (e.message || 'request failed'), 'bad');
+  }
+  checkUpdate(false);  // keep the Version row current when Settings opens
+}
+function closeSettings() { $('settings-backdrop').classList.add('hidden'); }
+
+async function openAlerts() {
+  $('alert-msg').classList.add('hidden');
+  $('set-summary').textContent = 'loading…';
+  $('alerts-backdrop').classList.remove('hidden');
+  loadSilentWindows(); // sim: renders the local window array
+  try {
+    const s = await api('/api/settings');
+    SETTINGS = s;
+    renderProviderList(s.providers || []);
+    $('f-scope').value = s.alert_scope || 'all';
+    $('f-realert').value = s.realert_min ?? 30;
+    renderScopeOptions();
+  } catch (e) {
+    $('set-summary').textContent = 'load failed';
+    const box = $('provider-list');
+    if (box) box.innerHTML = '<div class="border border-bad/40 rounded-lg px-3 py-2 bg-bad/5 text-[12px] font-mono text-bad flex items-center gap-2"><i class="ph-bold ph-warning"></i> Could not load alert settings (<span>' + esc(e.message || 'request failed') + '</span>). <button onclick="openAlerts()" class="ml-auto underline hover:text-white">Retry</button></div>';
+  }
+}
+function closeAlerts() { $('alerts-backdrop').classList.add('hidden'); }
+
+// ---------- Do Not Disturb (demo sim) ----------
+// Mirrors the app's Alerts-modal Do Not Disturb section. Sim layer: the
+// windows live in a local array (no backend), seeded with one demo
+// window; CRUD mutates the array and re-renders.
+let silentWindows = [
+  { id: 'w1', label: 'Nightly quiet', repeat: 'daily', days: [], start_min: 23 * 60, dur_min: 8 * 60, enabled: true }
+];
+let _silentNextId = 2;
+function silentFmtMin(m) {
+  const h = Math.floor(m / 60), mm = m % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function silentSummary(w) {
+  let when = 'Daily';
+  if (w.repeat === 'weekly') {
+    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    when = 'Weekly' + (w.days && w.days.length ? ' ' + w.days.map(d => names[d]).join(' ') : '');
+  }
+  const end = (w.start_min + w.dur_min) % 1440;
+  const wrap = end <= w.start_min ? ' (+1d)' : '';
+  return when + ' ' + silentFmtMin(w.start_min) + ' – ' + silentFmtMin(end) + wrap;
+}
+function renderSilentList() {
+  const list = $('silent-list'), empty = $('silent-empty');
+  if (!list) return;
+  if (!silentWindows.length) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  // ids are generated 'wN' literals — safe inside the onclick quotes.
+  list.innerHTML = silentWindows.map(w => {
+    const label = w.label ? ' <span class="text-slate-500">(' + esc(w.label) + ')</span>' : '';
+    const dim = w.enabled ? '' : ' line-through text-slate-600';
+    return '<div class="flex items-center justify-between gap-2 border border-surface-800 rounded-lg px-2 py-1.5 bg-surface-900/60">' +
+      '<label class="flex items-center gap-2 min-w-0 cursor-pointer">' +
+      '<input type="checkbox"' + (w.enabled ? ' checked' : '') + ' onchange="silentToggle(\'' + w.id + '\')" class="accent-emerald-500 shrink-0">' +
+      '<span class="text-[11px] font-mono truncate' + dim + '">' + esc(silentSummary(w)) + label + '</span>' +
+      '</label>' +
+      '<button type="button" onclick="silentDelete(\'' + w.id + '\')" title="Delete window" class="p-1 rounded text-slate-500 hover:text-bad transition shrink-0"><i class="ph ph-trash text-[13px]"></i></button>' +
+      '</div>';
+  }).join('');
+}
+function loadSilentWindows() { renderSilentList(); }
+function silentFormToggle() {
+  const f = $('silent-form');
+  f.classList.toggle('hidden');
+  if (f.classList.contains('hidden')) return;
+  silentShowErr('');
+  $('silent-label').value = '';
+  $('silent-repeat').value = 'daily';
+  $('silent-start').value = '23:00';
+  $('silent-end').value = '07:00';
+  document.querySelectorAll('#silent-days input').forEach(c => { c.checked = false; });
+  silentSyncDays();
+}
+function silentSyncDays() {
+  const weekly = $('silent-repeat').value === 'weekly';
+  const d = $('silent-days');
+  d.classList.toggle('hidden', !weekly);
+  d.classList.toggle('flex', weekly);
+}
+function silentToggle(id) {
+  const w = silentWindows.find(x => x.id === id);
+  if (w) w.enabled = !w.enabled;
+  renderSilentList();
+}
+function silentDelete(id) {
+  silentWindows = silentWindows.filter(x => x.id !== id);
+  renderSilentList();
+  setMsg('window deleted', 'ok', 'alerts');
+}
+function silentCreate(ev) {
+  ev.preventDefault();
+  const repeat = $('silent-repeat').value;
+  const days = repeat === 'weekly'
+    ? Array.from(document.querySelectorAll('#silent-days input:checked')).map(c => parseInt(c.value, 10))
+    : [];
+  const startV = $('silent-start').value;
+  const endV = $('silent-end').value;
+  if (!/^\d{2}:\d{2}$/.test(startV)) { silentShowErr('start time required'); return; }
+  if (!/^\d{2}:\d{2}$/.test(endV)) { silentShowErr('end time required'); return; }
+  const start = parseInt(startV.slice(0, 2), 10) * 60 + parseInt(startV.slice(3), 10);
+  const end = parseInt(endV.slice(0, 2), 10) * 60 + parseInt(endV.slice(3), 10);
+  if (end === start) { silentShowErr('end must differ from start'); return; }
+  silentWindows.push({
+    id: 'w' + (_silentNextId++),
+    label: $('silent-label').value.trim(),
+    repeat: repeat,
+    days: days,
+    start_min: start,
+    // End-before-start wraps past midnight; the app keeps start+duration.
+    dur_min: (end - start + 1440) % 1440,
+    enabled: true
+  });
+  renderSilentList();
+  $('silent-form').classList.add('hidden');
+  setMsg('do not disturb window added', 'ok', 'alerts');
+}
+function silentShowErr(m) {
+  const el = $('silent-err');
+  el.textContent = m;
+  el.classList.toggle('hidden', !m);
+}
+async function saveAlerts() {
+  const body = {
+    alert_scope: $('f-scope').value,
+    alert_filter: selectedFilterItems(),
+    realert_min: +$('f-realert').value
+  };
+  body.providers = (SETTINGS.providers || []).filter(p => {
+    const input = $('prov-url-' + p.kind);
+    return input && input.value.trim() !== '';
+  }).map(p => {
+    const pb = { kind: p.kind, url: $('prov-url-' + p.kind).value.trim() };
+    if (p.kind === 'telegram') {
+      const ci = $('prov-chatid-telegram');
+      pb.extra = { chat_id: ci ? ci.value.trim() : '' };
+    }
+    if (p.kind === 'smtp') {
+      pb.extra = {
+        host:     pb.url,
+        port:     val('prov-smtp-port'),
+        from:     val('prov-smtp-from'),
+        to:       val('prov-smtp-to'),
+        username: val('prov-smtp-user'),
+        password: val('prov-smtp-pass'),
+        tls_mode: sel('prov-smtp-tls')
+      };
+    }
+    return pb;
+  });
+  try {
+    const r = await api('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    SETTINGS = r;
+    renderProviderList(r.providers || []);
+    const el = $('alert-msg');
+    el.classList.remove('hidden', 'border-ok/40', 'bg-ok/10', 'text-ok', 'border-bad/40', 'bg-bad/10', 'text-bad');
+    el.classList.add('border-ok/40', 'bg-ok/10', 'text-ok');
+    el.textContent = 'alerts saved';
+    setTimeout(() => el.classList.add('hidden'), 2500);
+  } catch (e) {
+    const el = $('alert-msg');
+    el.classList.remove('hidden', 'border-ok/40', 'bg-ok/10', 'text-ok', 'border-bad/40', 'bg-bad/10', 'text-bad');
+    el.classList.add('border-bad/40', 'bg-bad/10', 'text-bad');
+    el.textContent = e.message;
+  }
+}
+
+// ---------- Update check ----------
+async function checkUpdate(force) {
+  try {
+    const r = await api('/api/update-check' + (force ? '?refresh=1' : ''));
+    renderUpdateUI(r);
+  } catch (e) {
+    // Non-fatal: the dashboard works fine without the update check.
+    const body = $('ver-body');
+    if (body) body.innerHTML = '<span class="text-slate-500">update check unavailable</span><span class="text-slate-600">' + esc(e.message || '') + '</span>';
+  }
+}
+function renderUpdateUI(r) {
+  // Header pill: show only when an update is available and not dismissed.
+  const pill = $('update-pill');
+  const dismissed = localStorage.getItem('pulsemon_update_dismissed') === r.latest;
+  if (r.available && !dismissed) {
+    $('update-pill-ver').textContent = r.latest;
+    pill.classList.remove('hidden');
+  } else if (pill) pill.classList.add('hidden');
+  // Settings version row.
+  const body = $('ver-body');
+  if (!body) return;
+  if (r.available) {
+    body.innerHTML =
+      '<span>running <b class="text-slate-200">' + esc(r.running) + '</b> · latest <b class="text-warn">' + esc(r.latest) + '</b></span>' +
+      '<span class="flex items-center gap-2">' +
+        '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="text-ok hover:underline">release notes</a>' +
+        (localStorage.getItem('pulsemon_update_dismissed') === r.latest ? '<button onclick="localStorage.removeItem(\'pulsemon_update_dismissed\');renderUpdateUI({running:\'' + escJs(r.running) + '\',latest:\'' + escJs(r.latest) + '\',available:true})" class="text-slate-400 hover:text-white">undo</button>'
+          : '<button onclick="localStorage.setItem(\'pulsemon_update_dismissed\',\'' + escJs(r.latest) + '\');renderUpdateUI({running:\'' + escJs(r.running) + '\',latest:\'' + escJs(r.latest) + '\',available:false})" class="text-slate-500 hover:text-white">dismiss</button>') +
+      '</span>';
+  } else {
+    body.innerHTML =
+      '<span>running <b class="text-slate-200">' + esc(r.running) + '</b> · up to date</span>' +
+      '<span class="text-ok"><i class="ph ph-check-circle"></i> latest</span>';
+  }
+}
+
+$('f-tls-cert-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('tls-cert-file-name').textContent = f.name;
+});
+$('f-tls-key-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('tls-key-file-name').textContent = f.name;
+});
+
+function renderTLSStatus(t) {
+  const badge = $('tls-status');
+  const port = $('f-tls-port');
+  const rm = $('tls-remove-btn');
+  if (!t) { badge.textContent = '—'; return; }
+  if (port.value === '') port.value = t.port || 443;
+  if (t.enabled) {
+    badge.textContent = 'ON · ' + t.port;
+    badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-ok/15 border border-ok/40 text-ok';
+    rm.disabled = (t.source === 'env');
+  } else {
+    badge.textContent = 'OFF';
+    badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-surface-800 border border-surface-700 text-slate-400';
+    rm.disabled = true;
+  }
+}
+
+async function renderAuthPanel() {
+  const badge = $('auth-badge');
+  const onBox = $('auth-enabled-box');
+  const offBox = $('auth-off-box');
+  const status = await api('/api/auth/status').catch(() => ({ enabled: false, authed: false }));
+  authState = status;
+  if (status.enabled && status.authed) {
+    badge.textContent = 'on';
+    badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border bg-ok/15 border-ok/40 text-ok';
+    onBox.classList.remove('hidden');
+    offBox.classList.add('hidden');
+    $('auth-me').textContent = status.user || '…';
+    const users = await api('/api/auth/users').catch(() => []);
+    const list = $('auth-user-list');
+    list.innerHTML = (users.length ? users : [{ username: status.user }]).map(u =>
+      '<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-900 border border-surface-800">' +
+      '<span class="text-[12px] font-mono text-slate-200">' + esc(u.username) +
+      (u.username === status.user ? ' <span class="text-[10px] text-ok font-mono">(you)</span>' : '') +
+      '</span>' +
+      (u.username === status.user ? '' : '<button onclick="removeAuthUser(\'' + escJs(u.username) + '\')" class="text-[11px] font-mono text-slate-500 hover:text-bad">Remove</button>') +
+      '</div>'
+    ).join('');
+  } else {
+    badge.textContent = 'off';
+    badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border bg-surface-800 border-surface-700 text-slate-500';
+    onBox.classList.add('hidden');
+    offBox.classList.remove('hidden');
+  }
+}
+
+function openFirstAccountDialog() {
+  accountModalMode = 'create';
+  $('acc-modal-title').textContent = 'Create Admin Account';$('acc-modal-user-wrap').classList.remove('hidden');
+  $('acc-u').value = '';$('acc-p').value = '';
+  $('acc-p2').value = '';$('acc-err').classList.add('hidden');
+  $('acc-modal').classList.remove('hidden');$('acc-u').focus();
+}
+
+function openChangePasswordDialog() {
+  accountModalMode = 'password';
+  $('acc-modal-title').textContent = 'Change Password (' + ($('auth-me').textContent || 'User') + ')';
+  $('acc-modal-user-wrap').classList.add('hidden');$('acc-p').value = '';
+  $('acc-p2').value = '';$('acc-err').classList.add('hidden');
+  $('acc-modal').classList.remove('hidden');$('acc-p').focus();
+}
+
+async function submitAccountModal() {
+  const p = $('acc-p').value;
+  const p2 = $('acc-p2').value;
+  const err = $('acc-err');
+  if (p.length < 8) { err.textContent = 'Password must be 8+ characters'; err.classList.remove('hidden'); return; }
+  if (p !== p2) { err.textContent = 'Passwords do not match'; err.classList.remove('hidden'); return; }
+
+  try {
+    if (accountModalMode === 'create') {
+      const u = $('acc-u').value.trim();
+      if (!u) { err.textContent = 'Username is required'; err.classList.remove('hidden'); return; }
+      await api('/api/auth/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+      await doLogin(u, p);
+      setMsg('authentication enabled', 'ok');
+    } else {
+      const me = (authState && authState.user) || $('auth-me').textContent;
+      await api('/api/auth/users/' + encodeURIComponent(me) + '/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: p }) });
+      setMsg('password updated', 'ok');
+    }
+    $('acc-modal').classList.add('hidden');
+    renderAuthPanel();
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove('hidden');
+  }
+}
+
+async function addAuthUser() {
+  const u = $('auth-new-username').value.trim();
+  const p = $('auth-new-password').value;
+  if (!u || p.length < 8) { setMsg('username and 8+ char password required', 'bad'); return; }
+  try {
+    await api('/api/auth/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+    $('auth-new-username').value = '';$('auth-new-password').value = '';
+    setMsg('account added: ' + u.toLowerCase(), 'ok');
+    renderAuthPanel();
+  } catch (e) { setMsg('add failed: ' + e.message, 'bad'); }
+}
+
+async function removeAuthUser(username) {
+  try {
+    await api('/api/auth/users/' + encodeURIComponent(username), { method: 'DELETE' });
+    setMsg('account removed: ' + username, 'ok');
+    renderAuthPanel();
+  } catch (e) { setMsg('remove failed: ' + e.message, 'bad'); }
+}
+
+async function disableAuth() {
+  try {
+    await api('/api/auth/disable', { method: 'POST' });
+    authState = { enabled: false, authed: false };
+    setMsg('authentication disabled', 'ok');
+    renderAuthPanel();
+  } catch (e) { setMsg('disable failed: ' + e.message, 'bad'); }
+}
+
+async function logoutAuth() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  location.reload();
+}
+
+async function applyTLSCert() {
+  const port = parseInt($('f-tls-port').value || '443', 10);
+  const certF = $('f-tls-cert-file').files[0];
+  const keyF = $('f-tls-key-file').files[0];
+  if (!certF || !keyF) { setMsg('select both cert and key files', 'bad'); return; }
+  setMsg('applying certificate…', 'ok');
+  try {
+    const cert = await certF.text();
+    const key = await keyF.text();
+    const r = await api('/api/settings/tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cert, key, port }) });
+    renderTLSStatus(r.tls);
+    setMsg('cert applied — running on port ' + r.tls.port, 'ok');
+  } catch (e) { setMsg('apply failed: ' + e.message, 'bad'); }
+}
+
+async function removeTLSCert() {
+  setMsg('removing certificate…', 'ok');
+  try {
+    await api('/api/settings/tls', { method: 'DELETE' });
+    renderTLSStatus({ enabled: false, http_addr: location.hostname + ':' + (location.port || '80') });
+    setMsg('certificate removed', 'ok');
+  } catch (e) { setMsg('remove failed: ' + e.message, 'bad'); }
+}
+
+function setMaintUI(on) {
+  const btn = $('maint-btn'), icon = $('maint-icon'), txt =$('maint-btn-txt');
+  if (on) {
+    btn.className = 'px-3 py-1.5 rounded-lg bg-warn/15 border border-warn/40 text-warn text-[12px] font-mono flex items-center gap-1.5 transition';
+    icon.className = 'ph-bold ph-play';
+    txt.textContent = 'Resume All';
+  } else {
+    btn.className = 'px-3 py-1.5 rounded-lg bg-surface-800 border border-surface-700 text-slate-300 hover:text-warn text-[12px] font-mono flex items-center gap-1.5 transition';
+    icon.className = 'ph-bold ph-pause';
+    txt.textContent = 'Pause All';
+  }
+  $('maint-desc').textContent = on ? 'resume all previously-running checks' : 'pause all active checks globally';
+  if (on) {
+    const pausedN = SENSORS.filter(s => s.state === 'paused').length;
+    const bt = $('maint-banner-text');
+    if (bt) bt.textContent = pausedN === 0
+      ? 'Maintenance Mode is active — every sensor was resumed manually; alerts stay muted until Resume All.'
+      : pausedN === SENSORS.length
+        ? 'Maintenance Mode is active — all checks are paused.'
+        : 'Maintenance Mode is active — ' + pausedN + ' of ' + SENSORS.length + ' checks paused.';
+  }
+  $('maint-banner').classList.toggle('hidden', !on);
+}
+
+let maintBusy = false;
+async function toggleMaint() {
+  if (maintBusy) return;
+  const next = !(SETTINGS.maintenance_mode === true);
+  if (next && !SENSORS.some(s => s.state === 'active')) {
+    setMsg('no active sensors to pause', 'bad');
+    return;
+  }
+  maintBusy = true;
+  setMaintUI(next);
+  try {
+    const r = await api('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ maintenance_mode: next }) });
+    SETTINGS = r;
+    setMaintUI(!!r.maintenance_mode);
+    setMsg(next ? 'Maintenance Mode active' : 'Maintenance Mode disabled', 'ok');
+    await refresh();
+  } catch (e) {
+    setMaintUI(SETTINGS.maintenance_mode === true);
+    setMsg('failed: ' + e.message, 'bad');
+  } finally { maintBusy = false; }
+}
+
+function renderScopeOptions(selected) {
+  const scope = $('f-scope').value;
+  const box = $('scope-options');
+  if (!selected) selected = SETTINGS.alert_filter || [];
+  if (scope === 'all') { box.innerHTML = '<span class="text-[11px] text-slate-500 font-mono">all sensors trigger alerts</span>'; return; }
+  const items = scope === 'tags' ? [...new Set(SENSORS.flatMap(s => s.tags || []))] : SENSORS.map(s => s.id + '||' + s.name);
+  if (!items.length) { box.innerHTML = '<span class="text-[11px] text-slate-500 font-mono">none available</span>'; return; }
+  box.innerHTML = items.map(v => {
+    const val = scope === 'tags' ? v : v.split('||')[0];
+    const label = scope === 'tags' ? v : v.split('||')[1];
+    const on = selected.includes(val);
+    return '<button type="button" onclick="toggleScopeItem(this)" data-val="' + esc(val) + '" class="px-2 py-0.5 rounded text-[11px] font-mono border transition ' + (on ? 'bg-ok/15 border-ok/40 text-ok' : 'bg-surface-950/60 border-surface-800 text-slate-400 hover:text-white') + '">' + esc(label) + '</button>';
+  }).join('');
+}
+
+function toggleScopeItem(btn) {
+  const cur = selectedFilterItems();
+  const v = btn.dataset.val;
+  const next = cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v);
+  renderScopeOptions(next);
+}
+
+function selectedFilterItems() {
+  const scope = $('f-scope').value;
+  if (scope === 'all') return [];
+  return [...document.querySelectorAll('#scope-options [data-val]')].filter(b => b.classList.contains('bg-ok/15')).map(b => b.dataset.val);
+}
+
+function setMsg(text, kind, target) {
+  const el = $(target === 'alerts' ? 'alert-msg' : 'set-msg');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'text-[12px] font-mono px-3 py-2 rounded-lg border ' + (kind === 'bad' ? 'text-bad border-bad/40 bg-bad/5' : 'text-ok border-ok/40 bg-ok/5');
+  el.classList.remove('hidden');
+}
+
+function renderProviderList(providers) {
+  const box = $('provider-list');
+  if (!box) return;
+  box.innerHTML = '';
+  providers.forEach(p => {
+    const meta = providerMeta(p.kind);
+    const masked = p.url && p.url.includes('***');
+    const urlVal = masked ? '' : (p.url || '');
+    const isTg = p.kind === 'telegram';
+    const isSmtp = p.kind === 'smtp';
+    const ex = p.extra || {};
+    const chatId = (p.extra && p.extra.chat_id) || '';
+    const urlPlaceholder = isTg ? 'Bot endpoint (api.telegram.org/bot…/sendMessage)' : (isSmtp ? 'SMTP host (smtp.example.com)' : 'Webhook URL');
+    let extraRow = '';
+    if (isTg) {
+      extraRow = `
+        <div class="mt-1.5 flex items-center gap-2">
+          <input id="prov-chatid-telegram" type="text" placeholder="Chat ID (123456789 or @channel)" value="${esc(chatId)}" class="flex-1 bg-surface-950 border border-surface-800 rounded px-2 py-1 text-[12px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" autocomplete="off">
+        </div>`;
+    } else if (isSmtp) {
+      const inp = (id, ph, val, type='text') =>
+        `<input id="${id}" type="${type}" placeholder="${ph}" value="${esc(val || '')}" class="flex-1 min-w-0 bg-surface-950 border border-surface-800 rounded px-2 py-1 text-[12px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" autocomplete="off">`;
+      const lbl = (t) => `<span class="w-14 shrink-0 text-[10px] uppercase tracking-wide text-slate-500 pt-1">${t}</span>`;
+      extraRow = `
+        <div class="mt-1.5 space-y-1.5">
+          <div class="flex items-center gap-2">${lbl('Port')}${inp('prov-smtp-port','587',ex.port,'number')}</div>
+          <div class="flex items-center gap-2">${lbl('From')}${inp('prov-smtp-from','pulsemon@home.lan',ex.from)}</div>
+          <div class="flex items-center gap-2">${lbl('To')}${inp('prov-smtp-to','ops@home.lan',ex.to)}</div>
+          <div class="flex items-center gap-2">${lbl('User')}${inp('prov-smtp-user','(optional)',ex.username)}</div>
+          <div class="flex items-center gap-2">${lbl('Pass')}${inp('prov-smtp-pass','(app password)',ex.password,'password')}</div>
+          <div class="flex items-center gap-2">${lbl('TLS')}
+            <select id="prov-smtp-tls" class="flex-1 bg-surface-950 border border-surface-800 rounded px-2 py-1 text-[12px] font-mono text-slate-200 focus:outline-none focus:border-ok/60">
+              <option value="auto" ${ex.tls_mode==='auto'?'selected':''}>auto (465 TLS / else STARTTLS)</option>
+              <option value="starttls" ${ex.tls_mode==='starttls'?'selected':''}>STARTTLS</option>
+              <option value="tls" ${ex.tls_mode==='tls'?'selected':''}>implicit TLS</option>
+              <option value="none" ${ex.tls_mode==='none'?'selected':''}>none (plaintext)</option>
+            </select>
+          </div>
+        </div>`;
+    }
+    const row = document.createElement('div');
+    row.className = 'border border-surface-800 rounded-lg px-3 py-2 bg-surface-950/50';
+    row.innerHTML = `
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[12px] font-semibold text-slate-200 flex items-center gap-1.5">${meta.icon} ${meta.name}</span>
+        <button type="button" onclick="toggleProvider('${p.kind}')" class="px-2 py-0.5 rounded text-[11px] font-mono border transition ${p.enabled ? 'bg-ok/15 border-ok/40 text-ok' : 'bg-surface-800 border-surface-700 text-slate-400'}">
+          ${p.enabled ? 'Enabled' : 'Disabled'}
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="prov-url-${p.kind}" type="text" placeholder="${urlPlaceholder}" value="${esc(urlVal)}" class="flex-1 bg-surface-950 border border-surface-800 rounded px-2 py-1 text-[12px] font-mono text-slate-200 focus:outline-none focus:border-ok/60" autocomplete="off">
+        <button type="button" onclick="testWebhook('${p.kind}')" class="px-2.5 py-1 rounded bg-jit/10 border border-jit/30 text-jit hover:bg-jit/20 text-[11px] font-semibold whitespace-nowrap">Test</button>
+      </div>
+      ${extraRow}`;
+    box.appendChild(row);
+  });
+  updateSetSummary();
+}
+
+function updateSetSummary() {
+  const el = $('set-summary');
+  if (!el || !SETTINGS || !SETTINGS.providers) return;
+  const active = SETTINGS.providers.filter(p => p.enabled && p.has_url);
+  el.textContent = active.length ? active.map(p => providerMeta(p.kind).name).join(', ') : 'no active destinations';
+}
+
+async function toggleProvider(kind) {
+  const p = (SETTINGS.providers || []).find(x => x.kind === kind); if (!p) return;
+  try {
+    const r = await api('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providers: [{ kind, enabled: !p.enabled }] }) });
+    SETTINGS = r;
+    renderProviderList(r.providers || []);
+  } catch (e) { setMsg(e.message, 'bad'); }
+}
+
+async function saveSettings() {
+  const body = {
+    maintenance_mode: SETTINGS.maintenance_mode === true
+  };
+  try {
+    const r = await api('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    SETTINGS = r;
+    setMsg('settings saved', 'ok');
+  } catch (e) { setMsg(e.message, 'bad'); }
+}
+
+async function testWebhook(kind) {
+  try {
+    const r = await api('/api/settings/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }) });
+    setMsg(r.ok ? '✓ ' + r.detail : r.detail, r.ok ? 'ok' : 'bad');
+  } catch (e) { setMsg(e.message, 'bad'); }
+}
+
+// ---------- Inspector & Charting ----------
+async function openInspector(id) {
+  inspectId = id;
+  $('insp-backdrop').classList.remove('hidden');
+  await loadInspector();
+}
+function closeInspector() { inspectId = null; $('insp-backdrop').classList.add('hidden'); }
+
+async function clearHistory() {
+  const id = inspectId; if (!id) return;
+  try {
+    await api('/api/sensors/' + id + '/history', { method: 'DELETE' });
+    toast('history purged', 'ok');
+    await Promise.all([refresh(), loadInspector()]);
+  } catch (e) { toast('failed: ' + e.message, 'bad'); }
+}
+
+function renderGraph(el, data) {
+  const pts = (data.points || []).filter(p => p.total > 0);
+  if (!pts.length) {
+    el.innerHTML = '<div class="flex items-center justify-center h-28 text-[12px] text-slate-600 font-mono">no probe entries in this window</div>';
+    return;
+  }
+  const W = Math.max(el.clientWidth || 0, 320), H = 120;
+  const padL = 40, padR = 8, padT = 8, padB = 16;
+  const maxAvg = Math.max(...pts.map(p => p.avg || 0), 20);
+  const top = Math.max(40, Math.ceil(maxAvg * 1.1 / 40) * 40);
+
+  const x = i => padL + (i / Math.max(pts.length - 1, 1)) * (W - padL - padR);
+  const y = v => padT + (1 - v / top) * (H - padT - padB);
+
+  const path = pts.map((p, i) => p.avg == null ? '' : (i === 0 ? 'M' : 'L') + x(i).toFixed(1) + ' ' + (p.avg != null ? y(p.avg).toFixed(1) : y(0).toFixed(1))).join(' ');
+  const area = path ? path + ' L' + x(pts.length - 1).toFixed(1) + ' ' + (H - padB) + ' L' + x(0).toFixed(1) + ' ' + (H - padB) + ' Z' : '';
+
+  const axis = [0, 0.5, 1].map(f => {
+    const v = Math.round(top * f), yy = y(v).toFixed(1);
+    return '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="var(--g-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 4) + '" y="' + (y(v) + 3).toFixed(1) + '" font-size="9" fill="var(--g-text)" font-family="JetBrains Mono" text-anchor="end">' + v + 'ms</text>';
+  }).join('');
+
+  const ticks = pts.map((p, i) => p.lost > 0
+    ? '<line x1="' + x(i).toFixed(1) + '" y1="' + (H - padB) + '" x2="' + x(i).toFixed(1) + '" y2="' + (H - padB + 6) + '" stroke="var(--bad-solid)" stroke-width="2"/>'
+    : '').join('');
+
+  const t0 = new Date(pts[0].t * 1000), t1 = new Date(pts[pts.length - 1].t * 1000);
+  const fmtT = t => t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+  el.innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="w-full">' +
+      '<path d="' + area + '" fill="var(--ok-solid)" opacity="0.12"/>' +
+      '<path d="' + path + '" fill="none" stroke="var(--ok-solid)" stroke-width="1.5"/>' +
+      axis + ticks +
+      '<text x="' + padL + '" y="' + (H - 2) + '" font-size="9" fill="var(--g-text)" font-family="JetBrains Mono">' + fmtT(t0) + '</text>' +
+      '<text x="' + (W - padR) + '" y="' + (H - 2) + '" font-size="9" fill="var(--g-text)" font-family="JetBrains Mono" text-anchor="end">' + fmtT(t1) + '</text>' +
+    '</svg>';
+}
+
+async function loadInspector() {
+  if (!inspectId) return;
+  try {
+    const [s, g] = await Promise.all([api('/api/sensors/' + inspectId), api('/api/sensors/' + inspectId + '/graph?range=' + graphRange)]);
+    const m = statusMeta(s);
+    $('insp-icon').className = 'ph-bold ' + m.icon + ' text-[20px] shrink-0 mt-0.5 ' + (m.label === 'PAUSED' ? 'text-slate-500' : m.label === 'UP' ? 'text-ok' : m.label === 'WARN' ? 'text-warn' : 'text-bad');
+    $('insp-name').textContent = s.name;
+    $('insp-tag').textContent = (s.tags && s.tags.length) ? s.tags.join(' · ') : '—';
+    $('insp-target').textContent = s.target + (s.state === 'paused' ? ' (PAUSED)' : '');$('insp-interval').textContent = s.interval_s + 's interval · ' + s.timeout_ms + 'ms timeout · loss ' + s.loss_warn + '%';
+
+    const g1 = $('grange-1h'), g2 =$('grange-24h');
+    if (g1) g1.className = 'px-2 py-0.5 rounded text-[11px] font-mono border ' + (graphRange === '1h' ? 'border-ok/40 bg-ok/10 text-ok' : 'border-surface-800 text-slate-400');
+    if (g2) g2.className = 'px-2 py-0.5 rounded text-[11px] font-mono border ' + (graphRange === '24h' ? 'border-ok/40 bg-ok/10 text-ok' : 'border-surface-800 text-slate-400');
+
+    // 2026-11-26 QA QOL#10: label the uptime with the RANGE it covers —
+    // the number silently follows the graph-range selector, and the old
+    // bare "98.33% uptime" read like a fixed 24h figure.
+    $('insp-graph-up').textContent = g.total ? (g.uptime_pct >= 100 ? '100%' : g.uptime_pct.toFixed(2) + '%') + ' uptime (' + graphRange + ')' : 'no data';
+    renderGraph($('insp-graph'), g);
+
+    const st = s.stats;
+    $('insp-rtt').textContent = st && st.rtt_last != null ? fmtRtt(st.rtt_last) : '—';
+    const certEl = $('insp-cert');
+    const cert = certFullNote(s); // 2026-11-26 QA QOL#9: always shown in the modal
+    if (cert) { certEl.innerHTML = cert; certEl.classList.remove('hidden'); } else certEl.classList.add('hidden');
+
+    $('insp-minavgmax').textContent = (st && st.rtt_min != null) ? fmtRtt(st.rtt_min) + ' / ' + fmtRtt(st.rtt_avg) + ' / ' + fmtRtt(st.rtt_max) : '—';
+    $('insp-loss').textContent = st ? st.loss_pct.toFixed(1) + '%' : '—';
+    $('insp-loss').className = 'text-[16px] font-bold mt-1 ' + (st && st.loss_pct > 0 ? 'text-warn' : 'text-ok');$('insp-losssub').textContent = st ? st.lost_count + ' / ' + st.total + ' dropped' : '';
+    const j = jitterOf(s); $('insp-jitter').textContent = j != null ? '±' + fmtRtt(j) : '—';
+  } catch (e) { console.error(e); }
+}
+
+let toastTimer = null;
+function toast(msg, kind) {
+  let el = $('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
+  }
+  const color = kind === 'bad' ? 'text-bad border-bad/40 bg-surface-900' : 'text-ok border-ok/40 bg-surface-900';
+  el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-lg border text-[12px] font-mono shadow-2xl ' + color;
+  el.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 2500);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeInspector();
+    closeSettings();
+    const acc = $('acc-modal');
+    if (acc) acc.classList.add('hidden');
+  }
+});
+
+(async function boot() {
+  const ok = await checkAuth();
+  if (ok) startPolling();
+})();
+
+function startPolling() {
+  refresh();
+  setInterval(refresh, 5000);
+  let _sparkRt; window.addEventListener('resize', () => { clearTimeout(_sparkRt); _sparkRt = setTimeout(layoutSparklines, 120); });
+  setInterval(() => { if (inspectId) loadInspector(); }, 5000);
+  checkUpdate(false);                    // initial update check
+  setInterval(() => checkUpdate(false), 10 * 60 * 1000);  // re-check every 10 min (backend caches 30)
+}
+
+/* dynamic version badge: latest GitHub release, cached 30 min */
+(function(){
+  var el = document.getElementById("app-ver");
+  if(!el) return;
+  var VKEY = "pulsemon_latest_ver", VMAX = 30 * 60 * 1000;
+  function setVer(v){
+    if(!v) return;
+    if(v.indexOf("v") !== 0) v = "v" + v;
+    el.textContent = v;
+  }
+  try {
+    var cached = JSON.parse(localStorage.getItem(VKEY) || "null");
+    if(cached && cached.v && (Date.now() - cached.ts) < VMAX) setVer(cached.v);
+  } catch(e) {}
+  fetch("https://api.github.com/repos/invizen/pulsemon/releases/latest", {cache: "no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(j){
+      var v = j && j.tag_name;
+      if(!v) throw new Error("no tag");
+      setVer(v);
+      try { localStorage.setItem(VKEY, JSON.stringify({v: v, ts: Date.now()})); } catch(e) {}
+    })
+    .catch(function(){ /* keep fallback text */ });
+})();
+
+setInterval(tickSim, 2000);
+</script>
+</body>
+</html>
